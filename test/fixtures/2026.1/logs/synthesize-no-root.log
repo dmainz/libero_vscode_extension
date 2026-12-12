@@ -1,0 +1,20 @@
+Console Mode = Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+Error:  Cannot find module named top::work.
+Warning:  The synthesis profile 'Synplify Pro ME' has been activated; the attributes for this Profile have changed since you last opened this project.
+Error:  Cannot find module named top::work.
+The project0 project was opened.
+Error:  The 'SYNTHESIZE' tool run failed. Please select a root before running this tool.
+        You can select a root in Tcl using the 'set_root' Tcl command.
+Error:  The command 'run_tool' failed.
+@@LIBEROEXT step-fail SYNTHESIZE
+Error:  Failure when executing Tcl script. [ Line 2: SYNTHESIZE failed ]
+Error:  The Execute Script command failed.
+The project0 project was closed.

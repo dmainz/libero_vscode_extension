@@ -15,7 +15,8 @@ project is the source of truth and is changed only through generated Libero Tcl 
 ```sh
 npm install
 npm run build          # core → server → extension bundle
-npm test               # Vitest: core and server
+npm test               # Vitest: core and server (Libero integration tests skip)
+npm run test:integration -w core   # real Libero jobs on a temp copy; needs LIBERO_SAMPLE_PROJECT=<project folder>
 npm run test:extension # @vscode/test-cli: real VS Code, opens test/fixtures/2026.1/project0
 npm run lint && npm run format:check
 npm run package && npm run vsix -w extension
@@ -25,5 +26,7 @@ In VS Code, **Run Extension on project0 fixture** (F5) opens a development host 
 
 ## Status
 
-M0 (foundations) is implemented. See [docs/spikes/M0-project-settings.md](docs/spikes/M0-project-settings.md)
-for the project-reading decision. The plan lives in the "Libero VS Code extension: development plan" doc.
+M0 (foundations) and M1 (edit and build an existing project) are implemented. Spike notes:
+[M0](docs/spikes/M0-project-settings.md) (reading projects), [M1](docs/spikes/M1-batch-jobs.md) (batch jobs,
+open sessions, killed jobs, file management). The plan lives in the "Libero VS Code extension: development
+plan" doc.

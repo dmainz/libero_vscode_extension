@@ -1,0 +1,67 @@
+Console Mode = Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+Warning:  The synthesis profile 'Synplify Pro ME' has been activated; the attributes for this Profile have changed since you last opened this project.
+The project0 project was opened.
+Software Version: 2026.1.0.17
+@@T begin import_inside
+@@T ok import_inside
+@@T begin import_outside
+@@T ok import_outside
+@@T begin hier1
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/hdl/ext2.v'.
+Reading file '/fixture-root/project0/hdl/new_mod.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+The following file(s) have syntax errors:
+Error:syntax error near '(': /fixture-root/project0/stimulus/clocking_tb.v(54)
+Error:syntax error near '.': /fixture-root/project0/stimulus/clocking_tb.v(57)
+Error:module 'clocking_tb' ignored due to previous errors: /fixture-root/project0/stimulus/clocking_tb.v(67)
+@@T ok hier1
+@@T begin rename
+@@T ok rename
+@@T begin org1
+@@T ok org1
+@@T begin org2
+@@T ok org2
+@@T begin org3
+@@T ok org3
+@@T begin org4
+@@T ok org4
+@@T begin root_plain
+@@T ok root_plain
+@@T begin root_work
+@@T ok root_work
+@@T begin delete
+Info: The file '/fixture-root/project0/hdl/ext2.v' was deleted from project
+@@T ok delete
+@@T begin hier2
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/hdl/renamed_mod.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+The following file(s) have syntax errors:
+Error:syntax error near '(': /fixture-root/project0/stimulus/clocking_tb.v(54)
+Error:syntax error near '.': /fixture-root/project0/stimulus/clocking_tb.v(57)
+Error:module 'clocking_tb' ignored due to previous errors: /fixture-root/project0/stimulus/clocking_tb.v(67)
+@@T ok hier2
+The project0 project was closed.
+@@T job-done
+The Execute Script command succeeded.

@@ -1,0 +1,22 @@
+Console Mode = Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+Warning:  The synthesis profile 'Synplify Pro ME' has been activated; the attributes for this Profile have changed since you last opened this project.
+The project0 project was opened.
+Software Version: 2026.1.0.17
+MARK:after-open
+Error:  Cannot find module named does_not_exist.
+Error:  The command 'set_root' failed.
+MARK:caught:
+MARK:before-uncaught
+Error:  Cannot find module named also_missing.
+Error:  The command 'set_root' failed.
+Error:  Failure when executing Tcl script. [ Line 6 ]
+Error:  The Execute Script command failed.
+The project0 project was closed.

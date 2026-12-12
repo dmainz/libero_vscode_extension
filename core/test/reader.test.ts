@@ -60,6 +60,14 @@ describe("readProject: project0 (2026.1, PolarFire SoC)", () => {
     ]);
   });
 
+  it("reads the design hierarchy's modules", async () => {
+    const p = await readProject(path.join(P0, "project0.prjx"));
+    const top = p.modules.find((m) => m.ref.module === "top")!;
+    expect(top.file).toBe(path.join(P0, "hdl", "top.v"));
+    expect(top.children).toEqual(["PF_CCC_C0::work"]);
+    expect(p.modules.map((m) => m.ref.module)).toContain("clocking");
+  });
+
   it("has no associations when none were set in Libero", async () => {
     const p = await readProject(path.join(P0, "project0.prjx"));
     expect(p.associations.size).toBe(0);

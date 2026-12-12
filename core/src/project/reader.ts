@@ -7,6 +7,7 @@ import {
   type ConstraintAssociations,
   type ConstraintKind,
   type ConstraintTool,
+  type DesignModule,
   type FileCategory,
   type LiberoProject,
   type ModuleRef,
@@ -97,6 +98,7 @@ export function buildProject(text: string, prjxPath: string): LiberoProject {
     components: readComponents(files),
     associations: readAssociations(doc, resolve),
     libraries: readLibraries(doc),
+    modules: readModules(doc, resolve),
     warnings,
   };
 }
@@ -223,6 +225,26 @@ function readAssociations(doc: PrjxDocument, resolve: Resolver): Map<string, Con
     }
   }
   return out;
+}
+
+/**
+ * ModuleSubBlockList: `LIST "top::work","hdl/top.v","FALSE","FALSE"` followed by
+ * `SUBBLOCK "PF_CCC_C0::work","component/...v",...` lines for each instance.
+ */
+function readModules(doc: PrjxDocument, resolve: Resolver): DesignModule[] {
+  const list = findList(doc, "ModuleSubBlockList");
+  if (!list) {
+    return [];
+  }
+  return childLists(list)
+    .filter((l) => l.args.length >= 2)
+    .map((l) => ({
+      ref: parseModuleRef(l.name)!,
+      file: resolve(l.args[1]!).path,
+      children: rawLines(l)
+        .map((x) => /^SUBBLOCK\s+"([^"]+)"/.exec(x.text)?.[1])
+        .filter((x): x is string => !!x),
+    }));
 }
 
 function readLibraries(doc: PrjxDocument): string[] {

@@ -1,0 +1,11 @@
+open_project -file {/fixture-root/project0/project0.prjx}
+foreach step {SYNTHESIZE PLACEROUTE VERIFYTIMING GENERATEPROGRAMMINGDATA GENERATEPROGRAMMINGFILE} {
+  puts "@@LIBEROEXT step-begin $step"
+  if {[catch {run_tool -name $step}]} { puts "@@LIBEROEXT step-fail $step"; save_project; exit 1 }
+  puts "@@LIBEROEXT step-pass $step [get_tool_state -name $step]"
+}
+puts "@@LIBEROEXT step-begin EXPORT"
+export_bitstream_file -file_name {project0} -export_dir {/fixture-root/project0/designer/top/export} -format {STP PPD}
+puts "@@LIBEROEXT step-pass EXPORT"
+save_project
+close_project

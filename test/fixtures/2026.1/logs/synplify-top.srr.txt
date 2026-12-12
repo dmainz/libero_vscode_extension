@@ -1,0 +1,133 @@
+@N: CG1349 :	| Running Verilog Compiler in System Verilog mode
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":21:13:21:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":61:13:61:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":88:13:88:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":118:13:118:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":168:13:168:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":213:13:213:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":232:13:232:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":281:13:281:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":335:13:335:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":657:13:657:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":761:13:761:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":795:13:795:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1059:13:1059:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1369:13:1369:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1396:13:1396:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1441:13:1441:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1474:13:1474:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1492:13:1492:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1518:13:1518:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1559:13:1559:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1581:13:1581:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1599:13:1599:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1616:13:1616:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1635:13:1635:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1652:13:1652:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1681:13:1681:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1712:13:1712:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":1802:13:1802:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":2026:13:2026:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":2187:13:2187:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":2203:13:2203:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":2219:13:2219:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":2235:13:2235:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":2267:13:2267:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":2648:13:2648:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3661:13:3661:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3732:13:3732:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3861:13:3861:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3879:13:3879:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3896:13:3896:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3911:13:3911:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3926:13:3926:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":3953:13:3953:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4067:13:4067:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4098:13:4098:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4144:13:4144:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4255:13:4255:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4439:13:4439:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4480:13:4480:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4506:13:4506:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4523:13:4523:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":4600:13:4600:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":5364:13:5364:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":6174:13:6174:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":6283:13:6283:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":6321:13:6321:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":6394:13:6394:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":7283:13:7283:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":8340:13:8340:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":9299:13:9299:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":10035:13:10035:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":10750:13:10750:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":10784:13:10784:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":10820:13:10820:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":10867:13:10867:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":10901:13:10901:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":11767:13:11767:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":12810:13:12810:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":12822:15:12822:27|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":12833:13:12833:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/syn_comps.v":12846:13:12846:25|User defined pragma syn_black_box detected
+@W: CG100 :"/fixture-root/project0/component/MSS_syn_comps.v":798:13:798:25|User defined pragma syn_black_box detected
+@N: CG364 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":14:7:14:53|Synthesizing module PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL in library work.
+@N: CG364 :"/opt/microchip/Libero_SoC_2026.1/Libero_SoC/Synplify_Pro/lib/generic/acg5.v":489:7:489:12|Synthesizing module CLKINT in library work.
+@N: CG364 :"/fixture-root/project0/component/syn_comps.v":3694:7:3694:9|Synthesizing module PLL in library work.
+@N: CG364 :"/opt/microchip/Libero_SoC_2026.1/Libero_SoC/Synplify_Pro/lib/generic/acg5.v":504:7:504:9|Synthesizing module VCC in library work.
+@N: CG364 :"/opt/microchip/Libero_SoC_2026.1/Libero_SoC/Synplify_Pro/lib/generic/acg5.v":500:7:500:9|Synthesizing module GND in library work.
+@N: CG364 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v":5:7:5:34|Synthesizing module PF_CCC_C0_PF_CCC_C0_0_PF_CCC in library work.
+@W: CG781 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v":51:43:51:43|Input BYPASS_EN_N on instance pll_inst_0 is undriven; assigning to 0.  Simulation mismatch possible. Either assign the input or remove the declaration. 
+@N: CG364 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v":264:7:264:15|Synthesizing module PF_CCC_C0 in library work.
+@N: CG364 :"/opt/microchip/Libero_SoC_2026.1/Libero_SoC/Synplify_Pro/lib/generic/acg5.v":102:7:102:10|Synthesizing module CFG2 in library work.
+@N: CG364 :"/fixture-root/project0/hdl/top.v":21:7:21:9|Synthesizing module top in library work.
+@W: CL156 :"/fixture-root/project0/hdl/top.v":42:53:42:66|*Input undeclared_sig to expression [instance] has undriven bits; assigning undriven bits to 0.  Simulation mismatch possible. Assign all bits of the input.
+@N: CL201 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Trying to extract state machine for register state.
+@N: MF472 |Synthesis running in Automatic Compile Point mode
+@N: MF474 |No compile point is identified in Automatic Compile Point mode
+@N: MF916 |Option synthesis_strategy=base is enabled. 
+@N: MF248 |Running in 64-bit mode.
+@N: MF667 |Clock conversion disabled. (Command "set_option -fix_gated_and_generated_clocks 0" in the project file.)
+@N: MO111 :"/fixture-root/project0/hdl/top.v":42:53:42:66|Tristate driver undeclared_sig (in view: work.top(verilog)) on net undeclared_sig (in view: work.top(verilog)) has its enable tied to GND.
+@N: FP130 |Promoting Net clk on CLKINT  clk 
+@N: FX1184 |Applying syn_allowed_resources blockrams=812 on top level netlist top 
+@W: MT530 :"/fixture-root/project0/hdl/top.v":45:0:45:5|Found inferred clock PF_CCC_C0_PF_CCC_C0_0_PF_CCC|pll_inst_0_clkint_0_inferred_clock which controls 4 sequential elements including port_q[3:0]. This clock has no specified timing constraint which may adversely impact design performance. 
+@W: MT530 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Found inferred clock top|clk which controls 26 sequential elements including ccc0.PF_CCC_C0_0.Pll_Ext_FeedBack_Mode_Soft_Logic_Inst.state[6:0]. This clock has no specified timing constraint which may adversely impact design performance. 
+@N: FX1143 |Skipping assigning INTERNAL_VREF to iobanks, because the table of mapping from pin to iobank is not initialized.
+@N: BN225 |Writing default property annotation file /fixture-root/project0/synthesis/top.sap.
+@N: MF916 |Option synthesis_strategy=base is enabled. 
+@N: MF248 |Running in 64-bit mode.
+@N: MF667 |Clock conversion disabled. (Command "set_option -fix_gated_and_generated_clocks 0" in the project file.)
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Local TMR implemented on sequential instance state[6] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Local TMR implemented on sequential instance state[5] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Local TMR implemented on sequential instance state[4] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Local TMR implemented on sequential instance state[3] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Local TMR implemented on sequential instance state[2] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Local TMR implemented on sequential instance state[1] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":40:0:40:5|Local TMR implemented on sequential instance state[0] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[1] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[0] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance OUTx_EN_reg (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance POWERDOWN_N_reg (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[15] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[14] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[13] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[12] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[11] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[10] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[9] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[8] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[7] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[6] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[5] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[4] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[3] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: MF539 :"/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v":102:0:102:5|Local TMR implemented on sequential instance clk_cycle_count[2] (in view: work.PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL_20000_20000_0s_1s_2s_3s_4s_5s_6s(verilog))
+@N: BW103 |The default time unit for the Synopsys Constraint File (SDC or FDC) is 1ns.
+@N: BW107 |Synopsys Constraint File capacitance units using default value of 1pF 
+@W: BW156 :|Option "-name" of set_clock_groups cannot be forward-annotated; there is no equivalent option in your place-and-route tool.
+@W: BW156 :|Option "-name" of set_clock_groups cannot be forward-annotated; there is no equivalent option in your place-and-route tool.
+@W: MT420 |Found inferred clock PF_CCC_C0_PF_CCC_C0_0_PF_CCC|pll_inst_0_clkint_0_inferred_clock with period 10.00ns. Please declare a user-defined clock on net ccc0.PF_CCC_C0_0.pll_inst_0_clkint_0.
+@W: MT420 |Found inferred clock top|clk with period 10.00ns. Please declare a user-defined clock on port clk.
+@N: MT320 |This timing report is an estimate of place and route data. For final timing results, use the FPGA vendor place and route report.
+@N: MT322 |Clock constraints include only register-to-register paths associated with each individual clock.

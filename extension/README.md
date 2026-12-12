@@ -5,16 +5,27 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
 
 ## Status
 
-Milestone M0 (foundations): opens a folder holding an existing Libero project and shows its device,
-files, constraint associations and components in the **Libero Project** view. Read-only: nothing in the
-project is changed.
+- **Project view** (M0): device, files, constraint associations, components, Libero version check.
+- **Build** (M1): Synthesize, Place and Route, Verify Timing, Generate FPGA Array Data, Generate Bitstream,
+  Export Programming File, and Build to Programming File, as commands and as `libero` tasks. Libero runs
+  headless; its log streams to the _Libero Jobs_ output; HDL and Synplify errors go to the Problems panel.
+  Jobs can be cancelled.
+- **Project edits** (M1): new or existing files (imported or linked, matching the project), remove, rename,
+  set root, attach constraint files to Synthesis, Place and Route or Timing Verification. Every change is a
+  generated Libero Tcl job; the `.prjx` is never written directly.
+- Jobs refuse to run while Libero has the project open, and ask before converting a project saved by an older
+  Libero (with a backup).
+- **Open in Libero** launches the GUI on the project for configurators.
 
 ## Settings
 
-| Setting              | Meaning                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------ |
-| `libero.installPath` | Libero install folder or `libero` executable. Empty: search `PATH`, then common locations. |
+| Setting                                   | Meaning                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `libero.installPath`                      | Libero install folder or `libero` executable. Empty: search `PATH`, then common locations. |
+| `libero.licenseFile`                      | `LM_LICENSE_FILE` for Libero runs, e.g. `1702@myhost`. Empty: inherit the environment.     |
+| `libero.export.formats`                   | Programming file formats (default STP, PPD).                                               |
+| `libero.export.trustedFacilityComponents` | Components in the exported file (default FABRIC, SNVM).                                    |
 
 ## Requirements
 
-Libero SoC (Linux or Windows). Tested with 2026.1.
+Libero SoC (Linux or Windows) and a license. Tested with 2026.1 on Ubuntu 24.04.

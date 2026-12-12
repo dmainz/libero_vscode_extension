@@ -1,0 +1,46 @@
+Console Mode = Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+The project0 project was opened.
+@@ hier
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+The following file(s) have syntax errors:
+Error:syntax error near 'reg': /fixture-root/project0/hdl/top.v(27)
+Error:SystemVerilog keyword reg used in incorrect context: /fixture-root/project0/hdl/top.v(27)
+Error:module 'top' ignored due to previous errors: /fixture-root/project0/hdl/top.v(52)
+Error:syntax error near '(': /fixture-root/project0/stimulus/clocking_tb.v(54)
+Error:syntax error near '.': /fixture-root/project0/stimulus/clocking_tb.v(57)
+Error:module 'clocking_tb' ignored due to previous errors: /fixture-root/project0/stimulus/clocking_tb.v(67)
+@@ check_hdl
+Error: syntax error near 'reg' (VERI-1137) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/27">/fixture-root/project0/hdl/top.v(27)</a>
+Error: SystemVerilog keyword reg used in incorrect context (VERI-2344) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/27">/fixture-root/project0/hdl/top.v(27)</a>
+Error: 'port_q' is not declared (VERI-1128) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/40">/fixture-root/project0/hdl/top.v(40)</a>
+Error: 'port_q' is not declared (VERI-1128) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/41">/fixture-root/project0/hdl/top.v(41)</a>
+Error: 'port_q' is not declared (VERI-1128) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/42">/fixture-root/project0/hdl/top.v(42)</a>
+Error: 'port_q' is not declared (VERI-1128) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/43">/fixture-root/project0/hdl/top.v(43)</a>
+Error: 'port_q' is not declared (VERI-1128) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/47">/fixture-root/project0/hdl/top.v(47)</a>
+Error: 'port_q' is not declared (VERI-1128) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/50">/fixture-root/project0/hdl/top.v(50)</a>
+Error: module 'top' ignored due to previous errors (VERI-1072) <a href="liberoaction://cross_probe/hdl/file/'/fixture-root/project0/hdl/top.v'/linenumber/52">/fixture-root/project0/hdl/top.v(52)</a>
+
+ 9 ERROR(S), 0 WARNING(S).
+Error:  The command 'check_hdl' failed.
+Error:  Failure when executing Tcl script. [ Line 1 ]
+Error:  The Execute Script command failed.
+
+Error:  The command 'check_hdl' failed.
+@@ end
+The project0 project was closed.
+The Execute Script command succeeded.

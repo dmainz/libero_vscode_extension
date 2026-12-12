@@ -92,6 +92,15 @@ export interface ComponentManifest {
   constraints: string[];
 }
 
+/** A design module Libero found while building the hierarchy (ModuleSubBlockList). */
+export interface DesignModule {
+  ref: ModuleRef;
+  /** Absolute path of the file that defines it. */
+  file: string;
+  /** Instantiated modules, as module refs ("PF_CCC_C0::work"). */
+  children: string[];
+}
+
 export interface LiberoProject {
   /** Absolute path to the .prjx. */
   prjxPath: string;
@@ -111,6 +120,8 @@ export interface LiberoProject {
   /** Associations keyed by module ("top::work"). */
   associations: Map<string, ConstraintAssociations>;
   libraries: string[];
+  /** Modules from Libero's design hierarchy, as last built. */
+  modules: DesignModule[];
   /** Things the reader noticed but could not interpret; shown to the user, never fatal. */
   warnings: string[];
 }

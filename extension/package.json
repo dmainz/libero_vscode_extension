@@ -20,7 +20,8 @@
     "microchip"
   ],
   "activationEvents": [
-    "workspaceContains:**/*.prjx"
+    "workspaceContains:**/*.prjx",
+    "onCommand:workbench.action.tasks.runTask"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -32,6 +33,46 @@
           "default": "",
           "scope": "machine-overridable",
           "markdownDescription": "Libero SoC install folder (the one holding `LiberoConfig.txt`, e.g. `/opt/microchip/Libero_SoC_2026.1`) or the `libero` executable. Empty: search `PATH`, then common install locations."
+        },
+        "libero.licenseFile": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Value for `LM_LICENSE_FILE` when running Libero, e.g. `1702@myhost`. Empty: use the environment VS Code was started with."
+        },
+        "libero.export.formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "STP",
+              "PPD",
+              "DAT",
+              "HEX",
+              "SPI"
+            ]
+          },
+          "default": [
+            "STP",
+            "PPD"
+          ],
+          "description": "Programming file formats written by Export Programming File."
+        },
+        "libero.export.trustedFacilityComponents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "FABRIC",
+              "SNVM",
+              "ENVM"
+            ]
+          },
+          "default": [
+            "FABRIC",
+            "SNVM"
+          ],
+          "markdownDescription": "Components in the exported trusted-facility programming file (`-trusted_facility_file_components`)."
         }
       }
     },
@@ -82,6 +123,98 @@
         "title": "Open .prjx",
         "category": "Libero",
         "icon": "$(go-to-file)"
+      },
+      {
+        "command": "libero.buildAll",
+        "title": "Build to Programming File",
+        "category": "Libero",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "libero.synthesize",
+        "title": "Synthesize",
+        "category": "Libero",
+        "icon": "$(play)"
+      },
+      {
+        "command": "libero.placeRoute",
+        "title": "Place and Route",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.verifyTiming",
+        "title": "Verify Timing",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.generateProgrammingData",
+        "title": "Generate FPGA Array Data",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.generateBitstream",
+        "title": "Generate Bitstream",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.exportProgrammingFile",
+        "title": "Export Programming File",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.cancelJob",
+        "title": "Cancel Job",
+        "category": "Libero",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "libero.showJobLog",
+        "title": "Show Job Log",
+        "category": "Libero",
+        "icon": "$(output)"
+      },
+      {
+        "command": "libero.buildHierarchy",
+        "title": "Build Design Hierarchy",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.newFile",
+        "title": "New File in Project\u2026",
+        "category": "Libero",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "libero.addExistingFile",
+        "title": "Add File to Project\u2026",
+        "category": "Libero",
+        "icon": "$(add)"
+      },
+      {
+        "command": "libero.removeFile",
+        "title": "Remove File from Project",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.renameFile",
+        "title": "Rename Project File\u2026",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.setRoot",
+        "title": "Set Root Module\u2026",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.associateConstraint",
+        "title": "Associate Constraint File\u2026",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.openInLibero",
+        "title": "Open in Libero",
+        "category": "Libero",
+        "icon": "$(link-external)"
       }
     ],
     "menus": {
@@ -100,15 +233,196 @@
           "command": "libero.openProjectFile",
           "when": "view == libero.project && libero.hasProject",
           "group": "navigation@3"
+        },
+        {
+          "command": "libero.buildAll",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "navigation@0"
+        },
+        {
+          "command": "libero.cancelJob",
+          "when": "view == libero.project && libero.jobRunning",
+          "group": "navigation@0"
+        },
+        {
+          "command": "libero.newFile",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "1_files@1"
+        },
+        {
+          "command": "libero.addExistingFile",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "1_files@2"
+        },
+        {
+          "command": "libero.setRoot",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "1_files@3"
+        },
+        {
+          "command": "libero.buildHierarchy",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "1_files@4"
+        },
+        {
+          "command": "libero.synthesize",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@1"
+        },
+        {
+          "command": "libero.placeRoute",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@2"
+        },
+        {
+          "command": "libero.verifyTiming",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@3"
+        },
+        {
+          "command": "libero.generateProgrammingData",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@4"
+        },
+        {
+          "command": "libero.generateBitstream",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@5"
+        },
+        {
+          "command": "libero.exportProgrammingFile",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@6"
+        },
+        {
+          "command": "libero.openInLibero",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "3_libero@1"
+        },
+        {
+          "command": "libero.showJobLog",
+          "when": "view == libero.project",
+          "group": "3_libero@2"
         }
       ],
       "commandPalette": [
         {
           "command": "libero.openProjectFile",
           "when": "libero.hasProject"
+        },
+        {
+          "command": "libero.buildAll",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.synthesize",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.placeRoute",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.verifyTiming",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.generateProgrammingData",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.generateBitstream",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.exportProgrammingFile",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.cancelJob",
+          "when": "libero.jobRunning"
+        },
+        {
+          "command": "libero.buildHierarchy",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.newFile",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.addExistingFile",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.removeFile",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.renameFile",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.setRoot",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.associateConstraint",
+          "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.openInLibero",
+          "when": "libero.hasProject && !libero.jobRunning"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "libero.associateConstraint",
+          "when": "view == libero.project && viewItem == file.constraint && !libero.jobRunning",
+          "group": "1_libero@1"
+        },
+        {
+          "command": "libero.renameFile",
+          "when": "view == libero.project && viewItem =~ /^file\\.(hdl|stimulus|constraint)$/ && !libero.jobRunning",
+          "group": "1_libero@2"
+        },
+        {
+          "command": "libero.removeFile",
+          "when": "view == libero.project && viewItem =~ /^file\\.(hdl|stimulus|constraint)$/ && !libero.jobRunning",
+          "group": "1_libero@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "libero.addExistingFile",
+          "when": "libero.hasProject && !explorerResourceIsFolder && resourceExtname =~ /^\\.(v|sv|vh|svh|vhd|vhdl|sdc|pdc|ndc|fdc)$/",
+          "group": "7_libero@1"
         }
       ]
-    }
+    },
+    "taskDefinitions": [
+      {
+        "type": "libero",
+        "required": [
+          "step"
+        ],
+        "properties": {
+          "step": {
+            "type": "string",
+            "enum": [
+              "buildAll",
+              "synthesize",
+              "placeRoute",
+              "verifyTiming",
+              "generateProgrammingData",
+              "generateProgrammingFile",
+              "exportProgrammingFile"
+            ],
+            "description": "Flow step to run; buildAll runs every step through the export."
+          }
+        }
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run package",

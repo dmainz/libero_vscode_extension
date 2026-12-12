@@ -1,0 +1,444 @@
+import {
+  addFileJob,
+  associateJob,
+  buildJob,
+  canImport,
+  CONSTRAINT_TOOLS,
+  DEFAULT_FOLDERS,
+  FLOW_STEPS,
+  formatModuleRef,
+  hierarchyJob,
+  kindForFile,
+  preferredOrigin,
+  removeFileJob,
+  renamedPath,
+  renameFileJob,
+  setRootJob,
+  activeAssociations,
+  type AddableKind,
+  type ConstraintTool,
+  type ExportOptions,
+  type FileOrigin,
+  type FlowStepId,
+  type LiberoProject,
+  type ProjectFile,
+} from "@libero/core";
+import { spawn } from "node:child_process";
+import { promises as fs } from "node:fs";
+import * as path from "node:path";
+import * as vscode from "vscode";
+import type { JobRunner } from "./jobRunner";
+import type { ProjectService } from "./projectService";
+import type { Node } from "./projectTree";
+
+/** Command id → flow step. "libero.buildAll" runs every step through the export. */
+export const FLOW_COMMANDS: Record<string, FlowStepId> = {
+  "libero.synthesize": "synthesize",
+  "libero.placeRoute": "placeRoute",
+  "libero.verifyTiming": "verifyTiming",
+  "libero.generateProgrammingData": "generateProgrammingData",
+  "libero.generateBitstream": "generateProgrammingFile",
+  "libero.exportProgrammingFile": "exportProgrammingFile",
+};
+
+const TOOL_LABELS: Record<ConstraintTool, string> = {
+  synthesis: "Synthesis",
+  placeAndRoute: "Place and Route",
+  timing: "Timing Verification",
+};
+
+const KIND_LABELS: Record<AddableKind, string> = {
+  hdl: "HDL source",
+  tb_hdl: "Stimulus (testbench)",
+  sdc: "Timing constraints (SDC)",
+  io_pdc: "I/O constraints (PDC)",
+  fp_pdc: "Floorplan constraints (PDC)",
+  ndc: "Compile netlist constraints (NDC)",
+  net_fdc: "Synplify netlist constraints (FDC)",
+};
+
+export function exportOptions(): ExportOptions {
+  const c = vscode.workspace.getConfiguration("libero.export");
+  return {
+    formats: c.get<string[]>("formats"),
+    components: c.get<string[]>("trustedFacilityComponents"),
+  };
+}
+
+export function registerCommands(service: ProjectService, jobs: JobRunner): vscode.Disposable[] {
+  const project = (): LiberoProject | undefined => {
+    const p = service.state.project;
+    if (!p) {
+      void vscode.window.showInformationMessage("No Libero project is open.");
+    }
+    return p;
+  };
+
+  const build = (target: FlowStepId, explicitUpstream: boolean) => async () => {
+    const p = project();
+    if (!p) {
+      return;
+    }
+    const step = FLOW_STEPS.find((s) => s.id === target)!;
+    await jobs.run({
+      title: explicitUpstream ? "Build to programming file" : step.label,
+      spec: buildJob(p.prjxPath, p.name, target, { explicitUpstream, export: exportOptions() }),
+    });
+  };
+
+  const disposables: vscode.Disposable[] = Object.entries(FLOW_COMMANDS).map(([id, step]) =>
+    vscode.commands.registerCommand(id, build(step, false)),
+  );
+
+  disposables.push(
+    vscode.commands.registerCommand("libero.buildAll", build("exportProgrammingFile", true)),
+    vscode.commands.registerCommand("libero.cancelJob", () => jobs.cancel()),
+    vscode.commands.registerCommand("libero.showJobLog", () => jobs.showLog()),
+
+    vscode.commands.registerCommand("libero.buildHierarchy", async () => {
+      const p = project();
+      if (p) {
+        await jobs.run({ title: "Build design hierarchy", spec: hierarchyJob(p) });
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.newFile", async () => {
+      const p = project();
+      if (!p) {
+        return;
+      }
+      const kind = await pickKind();
+      if (!kind) {
+        return;
+      }
+      const origin = await pickOrigin(p, kind);
+      if (!origin) {
+        return;
+      }
+      const name = await vscode.window.showInputBox({
+        prompt: `New ${KIND_LABELS[kind]} file name`,
+        value: defaultName(kind),
+        validateInput: (v) => (/^[\w.-]+$/.test(v) ? undefined : "A file name without folders"),
+      });
+      if (!name) {
+        return;
+      }
+      let target: string | undefined;
+      if (origin === "imported") {
+        target = path.join(p.projectDir, DEFAULT_FOLDERS[kind], name);
+      } else {
+        const uri = await vscode.window.showSaveDialog({
+          defaultUri: vscode.Uri.file(path.join(path.dirname(p.projectDir), name)),
+          title: "Where should the linked file live?",
+        });
+        target = uri?.fsPath;
+      }
+      if (!target) {
+        return;
+      }
+      if (await exists(target)) {
+        void vscode.window.showErrorMessage(`${target} already exists.`);
+        return;
+      }
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.writeFile(target, template(kind, name), "utf8");
+      const out = await jobs.run({ title: `Add ${name}`, spec: addFileJob(p, target, kind, origin) });
+      if (out.ran && out.result.success) {
+        await vscode.window.showTextDocument(vscode.Uri.file(target));
+      } else {
+        // Leave the new file in place so nothing typed is lost; say so.
+        void vscode.window.showWarningMessage(`${name} was created on disk but not added to the project.`);
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.addExistingFile", async (uri?: vscode.Uri) => {
+      const p = project();
+      if (!p) {
+        return;
+      }
+      const picked =
+        uri?.scheme === "file"
+          ? [uri]
+          : await vscode.window.showOpenDialog({
+              canSelectMany: true,
+              title: "Add files to the Libero project",
+            });
+      for (const u of picked ?? []) {
+        const kind = kindForFile(u.fsPath) ?? (await pickKind(path.basename(u.fsPath)));
+        if (!kind) {
+          continue;
+        }
+        const inside = !path.relative(p.projectDir, u.fsPath).startsWith("..");
+        const origin: FileOrigin | undefined = inside ? "imported" : await pickOrigin(p, kind);
+        if (!origin) {
+          continue;
+        }
+        await jobs.run({
+          title: `Add ${path.basename(u.fsPath)}`,
+          spec: addFileJob(p, u.fsPath, kind, origin),
+        });
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.removeFile", async (arg?: Node | vscode.Uri) => {
+      const p = project();
+      const f = p && (await fileFromArg(p, arg));
+      if (!p || !f) {
+        return;
+      }
+      const detail =
+        f.origin === "linked"
+          ? "The link is removed; the file stays where it is."
+          : "The file is removed from the project and kept on disk.";
+      const choice = await vscode.window.showWarningMessage(
+        `Remove ${path.basename(f.path)} from ${p.name}?`,
+        { modal: true, detail },
+        "Remove",
+      );
+      if (choice === "Remove") {
+        await jobs.run({ title: `Remove ${path.basename(f.path)}`, spec: removeFileJob(p, f) });
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.renameFile", async (arg?: Node | vscode.Uri) => {
+      const p = project();
+      const f = p && (await fileFromArg(p, arg));
+      if (!p || !f) {
+        return;
+      }
+      if (f.origin === "linked") {
+        void vscode.window.showInformationMessage(
+          "Linked files cannot be renamed here: rename the file and re-link it.",
+        );
+        return;
+      }
+      const newName = await vscode.window.showInputBox({
+        prompt: `Rename ${path.basename(f.path)}`,
+        value: path.basename(f.path),
+        validateInput: (v) => (/^[\w.-]+$/.test(v) ? undefined : "A file name without folders"),
+      });
+      if (!newName || newName === path.basename(f.path)) {
+        return;
+      }
+      if (await exists(renamedPath(f, newName))) {
+        void vscode.window.showErrorMessage(`${newName} already exists.`);
+        return;
+      }
+      await saveIfDirty(f.path);
+      const out = await jobs.run({ title: `Rename to ${newName}`, spec: renameFileJob(p, f, newName) });
+      if (out.ran && out.result.success) {
+        // rename_file leaves a copy under the old name; the project now uses the new one.
+        const created = renamedPath(f, newName);
+        if (await exists(created)) {
+          await fs.rm(f.path, { force: true });
+          await vscode.window.showTextDocument(vscode.Uri.file(created));
+        }
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.setRoot", async () => {
+      const p = project();
+      if (!p) {
+        return;
+      }
+      const current = p.activeRoot ? formatModuleRef(p.activeRoot) : "";
+      const isGenerated = (file: string) => p.files.find((f) => f.path === file)?.generated ?? false;
+      const items = [...p.modules]
+        .sort((a, b) => Number(isGenerated(a.file)) - Number(isGenerated(b.file)))
+        .map((m) => ({
+          label: m.ref.module,
+          description: formatModuleRef(m.ref) === current ? "current root" : m.ref.library,
+          detail: vscode.workspace.asRelativePath(m.file),
+          ref: m.ref,
+        }));
+      if (items.length === 0) {
+        void vscode.window.showInformationMessage(
+          "No modules known yet. Run 'Libero: Build Design Hierarchy' first.",
+        );
+        return;
+      }
+      const choice = await vscode.window.showQuickPick(items, { placeHolder: "Select the root module" });
+      if (choice) {
+        await jobs.run({ title: `Set root to ${choice.label}`, spec: setRootJob(p, choice.ref) });
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.associateConstraint", async (arg?: Node | vscode.Uri) => {
+      const p = project();
+      if (!p) {
+        return;
+      }
+      if (!p.activeRoot) {
+        void vscode.window.showErrorMessage("Set a root module before associating constraints.");
+        return;
+      }
+      const f = await fileFromArg(p, arg, (x) => x.category === "constraint");
+      if (!f) {
+        return;
+      }
+      const assoc = activeAssociations(p);
+      const applicable = CONSTRAINT_TOOLS.filter((t) => toolAccepts(t, f.kind));
+      if (applicable.length === 0) {
+        void vscode.window.showInformationMessage(
+          `${path.basename(f.path)} (${f.kind}) is used by Compile Netlist; associate it in the Libero GUI.`,
+        );
+        return;
+      }
+      const picks = await vscode.window.showQuickPick(
+        applicable.map((t) => ({ label: TOOL_LABELS[t], tool: t, picked: assoc[t].includes(f.path) })),
+        { canPickMany: true, placeHolder: `Tools that use ${path.basename(f.path)}` },
+      );
+      if (!picks) {
+        return;
+      }
+      const wanted = new Set(picks.map((x) => x.tool));
+      for (const t of applicable) {
+        const has = assoc[t].includes(f.path);
+        if (has === wanted.has(t)) {
+          continue;
+        }
+        const files = has ? assoc[t].filter((x) => x !== f.path) : [...assoc[t], f.path];
+        const out = await jobs.run({
+          title: `${has ? "Detach" : "Attach"} ${path.basename(f.path)} ${has ? "from" : "to"} ${TOOL_LABELS[t]}`,
+          spec: associateJob(service.state.project ?? p, t, files),
+        });
+        if (!out.ran || !out.result.success) {
+          break;
+        }
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.openInLibero", async () => {
+      const p = project();
+      const install = service.state.install;
+      if (!p) {
+        return;
+      }
+      if (!install) {
+        void vscode.window.showErrorMessage("No Libero install found. Set libero.installPath.");
+        return;
+      }
+      if (jobs.running) {
+        void vscode.window.showWarningMessage(
+          "Wait for the running Libero job to finish before opening the GUI.",
+        );
+        return;
+      }
+      const env = { ...process.env };
+      const license = vscode.workspace.getConfiguration("libero").get<string>("licenseFile");
+      if (license) {
+        env.LM_LICENSE_FILE = license;
+      }
+      // Unverified in the Tcl reference: Libero is assumed to open a .prjx given as its argument.
+      const child = spawn(install.libero, [p.prjxPath], {
+        cwd: p.projectDir,
+        env,
+        detached: true,
+        stdio: "ignore",
+      });
+      child.on("error", (e) => void vscode.window.showErrorMessage(`Could not start Libero: ${e.message}`));
+      child.unref();
+      void vscode.window.setStatusBarMessage(`Opening ${p.name} in Libero…`, 5000);
+    }),
+  );
+  return disposables;
+}
+
+/**
+ * Which constraint kinds each tool takes. SDC: all three (Tcl reference 21.2.1 example);
+ * PDC: place and route; FDC (Synplify netlist constraints): synthesis. NDC files are read by
+ * Compile Netlist (help 10.1.4), which this extension does not associate yet.
+ */
+function toolAccepts(tool: ConstraintTool, kind: string): boolean {
+  switch (tool) {
+    case "synthesis":
+      return kind === "sdc" || kind === "net_fdc";
+    case "placeAndRoute":
+      return kind === "sdc" || kind === "io_pdc" || kind === "fp_pdc";
+    case "timing":
+      return kind === "sdc";
+  }
+}
+
+async function fileFromArg(
+  p: LiberoProject,
+  arg: Node | vscode.Uri | undefined,
+  filter: (f: ProjectFile) => boolean = (f) => !f.generated,
+): Promise<ProjectFile | undefined> {
+  const uri =
+    arg instanceof vscode.Uri ? arg : (arg?.resourceUri ?? vscode.window.activeTextEditor?.document.uri);
+  const match = uri && p.files.find((f) => f.path === uri.fsPath && filter(f));
+  if (match) {
+    return match;
+  }
+  const items = p.files.filter(filter).map((f) => ({
+    label: path.basename(f.path),
+    description: vscode.workspace.asRelativePath(f.path),
+    file: f,
+  }));
+  return (await vscode.window.showQuickPick(items, { placeHolder: "Select a project file" }))?.file;
+}
+
+async function pickKind(name?: string): Promise<AddableKind | undefined> {
+  const items = (Object.keys(KIND_LABELS) as AddableKind[]).map((k) => ({
+    label: KIND_LABELS[k],
+    fileKind: k,
+  }));
+  return (
+    await vscode.window.showQuickPick(items, { placeHolder: name ? `What is ${name}?` : "Kind of file" })
+  )?.fileKind;
+}
+
+async function pickOrigin(p: LiberoProject, kind: AddableKind): Promise<FileOrigin | undefined> {
+  const preferred = preferredOrigin(p);
+  if (!canImport(kind)) {
+    return "linked";
+  }
+  const items: Array<{ label: string; description: string; origin: FileOrigin }> = [
+    { label: "Import", description: "copy into the project folder", origin: "imported" },
+    { label: "Link", description: "keep the file where it is", origin: "linked" },
+  ];
+  items.sort((a) => (a.origin === preferred ? -1 : 1));
+  items[0]!.description += " (how this project holds its files)";
+  return (await vscode.window.showQuickPick(items, { placeHolder: "Import or link?" }))?.origin;
+}
+
+function defaultName(kind: AddableKind): string {
+  return {
+    hdl: "new_module.v",
+    tb_hdl: "new_tb.v",
+    sdc: "timing.sdc",
+    io_pdc: "io.pdc",
+    fp_pdc: "floorplan.pdc",
+    ndc: "netlist.ndc",
+    net_fdc: "netlist.fdc",
+  }[kind];
+}
+
+function template(kind: AddableKind, name: string): string {
+  const base = path.basename(name, path.extname(name));
+  const ext = path.extname(name).toLowerCase();
+  if ((kind === "hdl" || kind === "tb_hdl") && (ext === ".vhd" || ext === ".vhdl")) {
+    return `library ieee;\nuse ieee.std_logic_1164.all;\n\nentity ${base} is\nend entity;\n\narchitecture rtl of ${base} is\nbegin\nend architecture;\n`;
+  }
+  if (kind === "hdl" || kind === "tb_hdl") {
+    return `module ${base} (\n);\n\nendmodule\n`;
+  }
+  return "";
+}
+
+async function exists(p: string): Promise<boolean> {
+  try {
+    await fs.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function saveIfDirty(file: string) {
+  const doc = vscode.workspace.textDocuments.find((d) => d.uri.fsPath === file);
+  if (doc?.isDirty) {
+    await doc.save();
+  }
+}

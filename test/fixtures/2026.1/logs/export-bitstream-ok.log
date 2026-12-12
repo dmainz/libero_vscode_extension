@@ -1,0 +1,50 @@
+Console Mode = Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1.v'.
+Reading file '/fixture-root/project0/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/component/work/clocking/clocking.v'.
+Reading file '/fixture-root/project0/hdl/top.v'.
+Reading file '/fixture-root/project0/stimulus/clocking_tb.v'.
+The project0 project was opened.
+Software Version: 2026.1.0.17
+Warning:  Back Level protection is disabled in the Configure Security tool. Back Level version will not be programmed. To enable Back Level protection go to the Configure Security tool, Update policy
+Cleaning tool 'Export Bitstream'...
+Deleting '/fixture-root/project0/designer/top/top_fp/top_exportBitstream.log'
+Info:  Bitstream not generated for uPROM. The configuration file:  is either absent, unreadable, or empty. Use the Design and Memory Initialization tool in the design flow to configure uPROM if needed.
+Info:  Found sNVM configuration file: /fixture-root/project0/designer/top/SNVM.cfg
+Warning:  Bitstream not generated for eNVM. The configuration file:  is either absent, unreadable, or empty. Use the Design and Memory Initialization tool in the design flow to configure eNVM if needed.
+Info: Generated dca file /fixture-root/project0/designer/top/top.dca
+Exporting Bitstream File(s)...
+Software Version: 2026.1.0.17
+Opened '/fixture-root/project0/designer/top/top_fp/top.pro'
+PDB file '/fixture-root/project0/designer/top/top.pdb' has been loaded successfully.
+DESIGN : top;  CHECKSUM : 9399;  PDB_VERSION : 1.9
+Load Programming Data(s) Finished : Sat Dec 12 08:22:16 2026 (Elapsed time 00:00:00)
+Info:  Programming Interface selected is JTAG.
+Info:  Design version: 0
+File/Folder '/fixture-root/project0/designer/top/export/project0.stp' will be overwritten.
+Successfully exported STAPL file: '/fixture-root/project0/designer/top/export/project0.stp'; file programs Fabric and sNVM.
+Fabric component bitstream digest: 29223e18b5544cc5c27f79a7c09cf037af45e4074b9bae65b040ae8991420de6
+sNVM component bitstream digest: e0a9e3470b0b94d798297773d89e3735b3b47d687d55b1430c52571174902e45
+Entire bitstream digest: 27957f2868c72e8fefd73f8a4ce93519dd86ee76b6687b701e967d4ac36f7f0a
+Finished: Sat Dec 12 08:22:40 2026 (Elapsed time 00:00:24)
+
+Info:  Programming Interface selected is JTAG.
+Info:  Design version: 0
+File/Folder '/fixture-root/project0/designer/top/export/project0.ppd' will be overwritten.
+Successfully exported PPD file for currently secured device: '/fixture-root/project0/designer/top/export/project0.ppd'; file programs Fabric and sNVM.
+Fabric component bitstream digest: 29223e18b5544cc5c27f79a7c09cf037af45e4074b9bae65b040ae8991420de6
+sNVM component bitstream digest: e0a9e3470b0b94d798297773d89e3735b3b47d687d55b1430c52571174902e45
+Entire bitstream digest: 27957f2868c72e8fefd73f8a4ce93519dd86ee76b6687b701e967d4ac36f7f0a
+Finished: Sat Dec 12 08:23:18 2026 (Elapsed time 00:00:38)
+
+Project saved.
+Project closed.
+Info:  Exported log file: /fixture-root/project0/designer/top/top_fp/top_exportBitstream.log
+Exporting Bitstream File(s) Finished: Sat Dec 12 08:23:26 2026 (Elapsed time 00:01:16)
+
+@@LIBEROEXT export-done
+The project0 project was closed.
+The Execute Script command succeeded.

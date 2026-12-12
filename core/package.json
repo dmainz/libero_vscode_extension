@@ -12,7 +12,8 @@
     "build": "tsc -p tsconfig.json",
     "check-types": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:integration": "LIBERO_INTEGRATION=1 vitest run test/integration"
   },
   "devDependencies": {
     "@types/node": "^20.19.0"

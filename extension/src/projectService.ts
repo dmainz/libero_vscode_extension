@@ -30,7 +30,8 @@ export interface ProjectState {
 export class ProjectService implements vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<ProjectState>();
   readonly onDidChange = this.emitter.event;
-  private watcher?: vscode.FileSystemWatcher;
+  private watchers: vscode.FileSystemWatcher[] = [];
+  private watchedPrjx?: string;
   private reloadTimer?: NodeJS.Timeout;
   private warnedFor?: string;
   private _state: ProjectState = { candidates: [], versionRelation: "unknown" };
@@ -118,25 +119,49 @@ export class ProjectService implements vscode.Disposable {
     this.emitter.fire(this._state);
   }
 
+  /** Re-read the active project now (after a job, or on request). */
+  async reload(): Promise<ProjectState> {
+    const prjx = this._state.project?.prjxPath ?? this.watchedPrjx;
+    await this.load(prjx, this._state.candidates, this._state.install);
+    return this._state;
+  }
+
+  /**
+   * Watch the .prjx (every project change made by a job or the Libero GUI is saved there)
+   * and component manifests (rewritten when a component is regenerated in Libero).
+   */
   private watch(prjx: string | undefined) {
-    this.watcher?.dispose();
-    this.watcher = undefined;
+    if (prjx === this.watchedPrjx) {
+      return;
+    }
+    this.watchers.forEach((w) => w.dispose());
+    this.watchers = [];
+    this.watchedPrjx = prjx;
     if (!prjx) {
       return;
     }
-    const pattern = new vscode.RelativePattern(vscode.Uri.file(path.dirname(prjx)), path.basename(prjx));
-    this.watcher = vscode.workspace.createFileSystemWatcher(pattern);
-    const schedule = () => {
-      // Libero writes the .prjx in several steps; wait for it to settle.
+    const dir = vscode.Uri.file(path.dirname(prjx));
+    const schedule = (why: string) => () => {
+      // Libero writes several files in a burst; wait for it to settle.
       clearTimeout(this.reloadTimer);
       this.reloadTimer = setTimeout(() => {
-        this.log.info(`${path.basename(prjx)} changed; reloading.`);
+        this.log.info(`${why} changed; reloading.`);
         void this.load(prjx, this._state.candidates, this._state.install);
-      }, 500);
+      }, 750);
     };
-    this.watcher.onDidChange(schedule);
-    this.watcher.onDidCreate(schedule);
-    this.watcher.onDidDelete(() => void this.refresh());
+    const prjxWatcher = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(dir, path.basename(prjx)),
+    );
+    prjxWatcher.onDidChange(schedule(path.basename(prjx)));
+    prjxWatcher.onDidCreate(schedule(path.basename(prjx)));
+    prjxWatcher.onDidDelete(() => void this.refresh());
+    const manifests = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(dir, "component/work/*/*_manifest.txt"),
+    );
+    manifests.onDidChange(schedule("A component manifest"));
+    manifests.onDidCreate(schedule("A component manifest"));
+    manifests.onDidDelete(schedule("A component manifest"));
+    this.watchers.push(prjxWatcher, manifests);
   }
 
   private warnOnVersionMismatch() {
@@ -159,7 +184,7 @@ export class ProjectService implements vscode.Disposable {
 
   dispose() {
     clearTimeout(this.reloadTimer);
-    this.watcher?.dispose();
+    this.watchers.forEach((w) => w.dispose());
     this.emitter.dispose();
   }
 }
