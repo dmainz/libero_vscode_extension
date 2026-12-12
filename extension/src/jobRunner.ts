@@ -178,6 +178,32 @@ export class JobRunner implements vscode.Disposable {
     }
   }
 
+  /**
+   * Runs a script that does not touch the user's project (e.g. the device-database harvest
+   * in a throwaway project): no session check, no reload afterwards. Errors are reported by
+   * the caller; the job log has the details.
+   */
+  async runScript(req: {
+    title: string;
+    script: string;
+    tool?: "libero" | "fpexpress";
+  }): Promise<JobOutcome> {
+    if (this.current) {
+      return { ran: false, reason: "busy" };
+    }
+    if (!this.service.state.install) {
+      return { ran: false, reason: "no-install" };
+    }
+    try {
+      const result = await this.execute(req.title, req.script, req.tool ?? "libero", {});
+      this.setStatus({ kind: "done", title: req.title, result });
+      return { ran: true, result };
+    } catch (e) {
+      this.startFailed(req.tool === "fpexpress" ? "FlashPro Express" : "Libero", e);
+      return { ran: false, reason: "spawn-failed" };
+    }
+  }
+
   /** One tracked run: output channel, progress with cancel, status bar. */
   private async execute(
     title: string,

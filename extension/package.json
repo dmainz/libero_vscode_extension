@@ -79,6 +79,11 @@
           "default": "",
           "scope": "machine-overridable",
           "markdownDescription": "FlashPro programmer id to use (e.g. `S200XTYQWQ`). Empty: the only connected programmer; programming stops if several are connected."
+        },
+        "libero.deviceDatabase.autoBuild": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Build the device database (pins, banks, I/O standards) automatically when a project's device has none yet. It runs Libero on a throwaway project for about a minute; your project is not touched."
         }
       }
     },
@@ -232,6 +237,11 @@
         "command": "libero.exportProgrammingJob",
         "title": "Export Programming Job (FlashPro Express)",
         "category": "Libero"
+      },
+      {
+        "command": "libero.rebuildDeviceDatabase",
+        "title": "Rebuild Device Database",
+        "category": "Libero"
       }
     ],
     "menus": {
@@ -330,6 +340,11 @@
           "command": "libero.programDevice",
           "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
           "group": "2_flow@8"
+        },
+        {
+          "command": "libero.rebuildDeviceDatabase",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "3_libero@3"
         }
       ],
       "commandPalette": [

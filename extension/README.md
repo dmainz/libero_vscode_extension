@@ -19,6 +19,10 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
 - **Program Device** (M2): PROGRAM, VERIFY or ERASE with FlashPro Express, using the newest programming job
   in `designer/<root>/export` (offers to export one first). Reports pass, fail, or no programmer found.
   Tested only without a board so far.
+- **Device database** (M3): pins, banks, differential pairs, clock inputs and I/O standards for the
+  project's device, built once per Libero version and device (about a minute, in a throwaway Libero
+  project; your project is not touched) and cached. When the device changes, I/O constraints that no
+  longer fit are listed in the Problems panel; saving a PDC file checks it again.
 
 ## Settings
 
@@ -28,6 +32,7 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
 | `libero.licenseFile`                      | `LM_LICENSE_FILE` for Libero runs, e.g. `1702@myhost`. Empty: inherit the environment.     |
 | `libero.export.formats`                   | Programming file formats (default STP, PPD).                                               |
 | `libero.export.trustedFacilityComponents` | Components in the exported file (default FABRIC, SNVM).                                    |
+| `libero.deviceDatabase.autoBuild`         | Build the device database when missing (default on).                                       |
 | `libero.program.programmer`               | FlashPro programmer id. Empty: the only connected one; stops if several are connected.     |
 
 ## Requirements

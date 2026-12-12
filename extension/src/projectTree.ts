@@ -8,6 +8,7 @@ import {
 } from "@libero/core";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import type { DeviceService } from "./deviceService";
 import type { ProjectService, ProjectState } from "./projectService";
 
 const TOOL_LABELS: Record<ConstraintTool, string> = {
@@ -33,12 +34,19 @@ export class ProjectTreeProvider implements vscode.TreeDataProvider<Node>, vscod
   private roots: Node[] = [];
   private readonly sub: vscode.Disposable;
 
-  constructor(service: ProjectService) {
-    this.sub = service.onDidChange((s) => {
-      this.roots = buildTree(s);
+  private readonly deviceSub?: vscode.Disposable;
+
+  constructor(
+    private readonly service: ProjectService,
+    private readonly devices?: DeviceService,
+  ) {
+    const rebuild = () => {
+      this.roots = buildTree(this.service.state, this.devices);
       this.emitter.fire(undefined);
-    });
-    this.roots = buildTree(service.state);
+    };
+    this.sub = service.onDidChange(rebuild);
+    this.deviceSub = devices?.onDidChange(rebuild);
+    this.roots = buildTree(service.state, devices);
   }
 
   getTreeItem(n: Node): vscode.TreeItem {
@@ -56,11 +64,12 @@ export class ProjectTreeProvider implements vscode.TreeDataProvider<Node>, vscod
 
   dispose() {
     this.sub.dispose();
+    this.deviceSub?.dispose();
     this.emitter.dispose();
   }
 }
 
-export function buildTree(state: ProjectState): Node[] {
+export function buildTree(state: ProjectState, devices?: DeviceService): Node[] {
   const { project, error } = state;
   if (error) {
     const n = new Node("Could not read project");
@@ -78,7 +87,7 @@ export function buildTree(state: ProjectState): Node[] {
   const constraints = project.files.filter((f) => f.category === "constraint");
 
   const nodes: Node[] = [
-    group("Device", "circuit-board", deviceNodes(project), E, deviceSummary(project)),
+    group("Device", "circuit-board", deviceNodes(project, devices), E, deviceSummary(project)),
     group("Libero", "versions", liberoNodes(state)),
     leaf(
       "Root module",
@@ -142,9 +151,16 @@ function deviceSummary(p: LiberoProject): string {
   return [p.device.die, p.device.package, p.device.speed].filter(Boolean).join(" ");
 }
 
-function deviceNodes(p: LiberoProject): Node[] {
+function deviceNodes(p: LiberoProject, devices?: DeviceService): Node[] {
   const d = p.device;
+  const db = devices?.describe();
+  const dbNode = db ? leaf(db.label, db.description, "database") : undefined;
+  if (dbNode) {
+    dbNode.tooltip = db?.tooltip;
+    dbNode.command = { command: "libero.rebuildDeviceDatabase", title: "Rebuild Device Database" };
+  }
   return [
+    ...(dbNode ? [dbNode] : []),
     leaf("Family", d.family),
     leaf("Die", d.die),
     leaf("Package", d.package),

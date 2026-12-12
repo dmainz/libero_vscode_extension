@@ -7,7 +7,13 @@ import {
   addFileJob,
   associateJob,
   buildJob,
+  deviceKey,
   discoverInstall,
+  generateHarvestScript,
+  harvestLayout,
+  prepareHarvest,
+  readHarvest,
+  userIoPins,
   exportJobSpec,
   findProgrammingJobs,
   generateProgramScript,
@@ -99,6 +105,31 @@ describe.skipIf(!enabled)("Libero integration (real batch jobs)", () => {
     expect((await reload()).activeRoot).toEqual(p.activeRoot);
     expect((await scanSessions(p.projectDir, prjx)).open).toEqual([]);
   }, 180_000);
+
+  it("harvests the device database from a throwaway project", async (ctx) => {
+    if (!prjx) {
+      return ctx.skip();
+    }
+    const p = await reload();
+    const layout = harvestLayout(path.join(work, "devdb"));
+    await prepareHarvest(layout);
+    const r = await runJob({
+      install: install!,
+      script: generateHarvestScript(p.device, layout),
+      licenseFile: license,
+    });
+    expect(r.success, r.log.slice(-3000)).toBe(true);
+    const db = await readHarvest(layout, deviceKey(install!.version, p.device), install!.root);
+    expect(db.pins.length).toBeGreaterThan(0);
+    expect(userIoPins(db).length).toBeGreaterThan(0);
+    expect(db.pairs.length).toBeGreaterThan(0);
+    // I/O standards come from the installed help; PolarFire banks are HSIO and GPIO.
+    expect(
+      db.banks.some((b) => b.ioStandards.length > 0),
+      "no I/O standards read from the help",
+    ).toBe(true);
+    expect(Object.keys(db.ioStandardsByVcci).length).toBeGreaterThan(0);
+  }, 600_000);
 
   it("synthesizes", async (ctx) => {
     if (!prjx) {

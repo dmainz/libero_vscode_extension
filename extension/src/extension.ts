@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { registerCommands } from "./commands";
+import { DeviceService } from "./deviceService";
 import { JobRunner } from "./jobRunner";
 import { ProjectService } from "./projectService";
 import { ProjectTreeProvider } from "./projectTree";
@@ -9,13 +10,21 @@ export interface LiberoApi {
   readonly service: ProjectService;
   readonly tree: ProjectTreeProvider;
   readonly jobs: JobRunner;
+  readonly devices: DeviceService;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<LiberoApi> {
   const log = vscode.window.createOutputChannel("Libero", { log: true });
   const service = new ProjectService(context, log);
-  const tree = new ProjectTreeProvider(service);
   const jobs = new JobRunner(service);
+  const devices = new DeviceService(
+    context,
+    service,
+    jobs,
+    context.extensionMode !== vscode.ExtensionMode.Test &&
+      vscode.workspace.getConfiguration("libero").get<boolean>("deviceDatabase.autoBuild", true),
+  );
+  const tree = new ProjectTreeProvider(service, devices);
   jobs.onDidChangeRunning((r) => void vscode.commands.executeCommand("setContext", "libero.jobRunning", r));
 
   context.subscriptions.push(
@@ -23,7 +32,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
     service,
     tree,
     jobs,
+    devices,
     ...registerCommands(service, jobs),
+    vscode.commands.registerCommand("libero.rebuildDeviceDatabase", () => devices.build(true)),
     vscode.tasks.registerTaskProvider(TASK_TYPE, new LiberoTaskProvider(service, jobs)),
     vscode.window.registerTreeDataProvider("libero.project", tree),
     vscode.commands.registerCommand("libero.refreshProject", () => service.refresh()),
@@ -60,7 +71,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
   );
 
   await service.refresh();
-  return { service, tree, jobs };
+  // Serve the device database from the cache, or start building it, without delaying activation.
+  void devices.update();
+  return { service, tree, jobs, devices };
 }
 
 export function deactivate() {}

@@ -1,0 +1,18 @@
+Device Selection
+Report Version,Date,Product,Release,Version,Design Name,Family,Die,Package
+0.1,Sat Dec 12 13:55:52 2026,Designer,2026.1,2026.1.0.17,devscan_top,PolarFireSoC,MPFS250T,FCG1152
+Pin Report
+Pin,Port,Function,Bank,State,I/O Std,Direction,Used I/O Reg,User I/O Lock Down,Clamp Diode,Resistor Pull,Use I/O Calibration from the lane,Schmitt Trigger,Vcm Input Range,On Die Termination,Odt Value (Ohm),Input Delay,Slew,Output Drive (mA),Impedance (ohm),Output Load (pF),Source Termination (Ohm),Output Delay,Board Layout
+A3,---,GPIO173PB1/CLKIN_S_3/CCC_SW_CLKIN_S_3,Bank1,Unassigned,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+AE23,---,HSIO87PB0/DQS,Bank0,Unassigned,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+U5,---,MSSIO19B2,Bank2,Special,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+A6,---,VDDI1,---,Reserved,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+AD18,---,NC,---,Reserved,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+A11,---,VSS,---,Reserved,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,VSS
+R32,---,XCVR_0_RX0_P,---,Reserved,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+A2,---,GPIO172NB1,Bank1,Unassigned,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+A4,---,GPIO173NB1,Bank1,Unassigned,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+AD23,---,HSIO87NB0/DQS,Bank0,Unassigned,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+B2,---,GPIO172PB1/CCC_SW_PLL1_OUT1,Bank1,Unassigned,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,---,[note removed]
+
+[legend removed from fixture]

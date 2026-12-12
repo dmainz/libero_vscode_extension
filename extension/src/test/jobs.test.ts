@@ -100,4 +100,14 @@ suite("Libero jobs (fake Libero)", function () {
     assert.ok(out.ran);
     assert.strictEqual(out.program.outcome, "passed");
   });
+
+  test("builds the device database and shows it in the project view", async () => {
+    await api.devices.build(true);
+    const s = api.devices.status;
+    assert.strictEqual(s.kind, "ready", JSON.stringify(s));
+    assert.ok(api.devices.database!.pins.length > 0);
+    const device = api.tree.rootNodes.find((n) => n.label === "Device")!;
+    const dbNode = device.children.find((n) => n.label === "Device database")!;
+    assert.match(String(dbNode.description), /user I\/O, 10 banks/);
+  });
 });
