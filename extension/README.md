@@ -16,6 +16,9 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
 - Jobs refuse to run while Libero has the project open, and ask before converting a project saved by an older
   Libero (with a backup).
 - **Open in Libero** launches the GUI on the project for configurators.
+- **Program Device** (M2): PROGRAM, VERIFY or ERASE with FlashPro Express, using the newest programming job
+  in `designer/<root>/export` (offers to export one first). Reports pass, fail, or no programmer found.
+  Tested only without a board so far.
 
 ## Settings
 
@@ -25,6 +28,7 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
 | `libero.licenseFile`                      | `LM_LICENSE_FILE` for Libero runs, e.g. `1702@myhost`. Empty: inherit the environment.     |
 | `libero.export.formats`                   | Programming file formats (default STP, PPD).                                               |
 | `libero.export.trustedFacilityComponents` | Components in the exported file (default FABRIC, SNVM).                                    |
+| `libero.program.programmer`               | FlashPro programmer id. Empty: the only connected one; stops if several are connected.     |
 
 ## Requirements
 

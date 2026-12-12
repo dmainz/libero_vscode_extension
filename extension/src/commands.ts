@@ -5,6 +5,10 @@ import {
   canImport,
   CONSTRAINT_TOOLS,
   DEFAULT_FOLDERS,
+  exportJobSpec,
+  findProgrammingJobs,
+  PROGRAM_ACTIONS,
+  type ProgramAction,
   FLOW_STEPS,
   formatModuleRef,
   hierarchyJob,
@@ -329,7 +333,7 @@ export function registerCommands(service: ProjectService, jobs: JobRunner): vsco
       if (license) {
         env.LM_LICENSE_FILE = license;
       }
-      // Unverified in the Tcl reference: Libero is assumed to open a .prjx given as its argument.
+      // Not in the Tcl reference; confirmed with 2026.1 (docs/spikes/M1-batch-jobs.md).
       const child = spawn(install.libero, [p.prjxPath], {
         cwd: p.projectDir,
         env,
@@ -340,8 +344,95 @@ export function registerCommands(service: ProjectService, jobs: JobRunner): vsco
       child.unref();
       void vscode.window.setStatusBarMessage(`Opening ${p.name} in Libero…`, 5000);
     }),
+
+    vscode.commands.registerCommand("libero.exportProgrammingJob", async () => {
+      const p = project();
+      if (p) {
+        await exportProgrammingJob(jobs, p);
+      }
+    }),
+
+    vscode.commands.registerCommand("libero.programDevice", async () => {
+      const p = project();
+      if (!p) {
+        return;
+      }
+      let found = await findProgrammingJobs(p.projectDir);
+      if (found.length === 0) {
+        const c = await vscode.window.showWarningMessage(
+          "No FlashPro Express programming job found in the build output.",
+          {
+            modal: true,
+            detail: "Export one from the current build? This needs up-to-date programming data.",
+          },
+          "Export Job",
+        );
+        if (c !== "Export Job" || !(await exportProgrammingJob(jobs, p))) {
+          return;
+        }
+        found = await findProgrammingJobs(p.projectDir);
+      }
+      const job = found[0];
+      if (!job) {
+        void vscode.window.showErrorMessage("Libero reported success but no programming job was written.");
+        return;
+      }
+      const action = await pickAction(`${path.basename(job.path)}, exported ${job.mtime.toLocaleString()}`);
+      if (!action) {
+        return;
+      }
+      if (action === "ERASE") {
+        const ok = await vscode.window.showWarningMessage(
+          `Erase the ${p.device.die} on the connected board?`,
+          { modal: true },
+          "Erase",
+        );
+        if (ok !== "Erase") {
+          return;
+        }
+      }
+      const programmer =
+        vscode.workspace.getConfiguration("libero").get<string>("program.programmer") || undefined;
+      await jobs.program({
+        title: `${ACTION_LABELS[action]} ${p.device.die}`,
+        spec: { jobFile: job.path, device: p.device.die, action, programmer },
+      });
+    }),
   );
   return disposables;
+}
+
+const ACTION_LABELS: Record<ProgramAction, string> = { PROGRAM: "Program", VERIFY: "Verify", ERASE: "Erase" };
+const ACTION_DETAILS: Record<ProgramAction, string> = {
+  PROGRAM: "Program the device with the job's bitstream",
+  VERIFY: "Compare the device with the job's bitstream",
+  ERASE: "Erase the device",
+};
+
+async function pickAction(jobInfo: string): Promise<ProgramAction | undefined> {
+  const items = PROGRAM_ACTIONS.map((a) => ({
+    label: ACTION_LABELS[a],
+    description: ACTION_DETAILS[a],
+    action: a,
+  }));
+  return (await vscode.window.showQuickPick(items, { placeHolder: `Action for ${jobInfo}` }))?.action;
+}
+
+/** Libero job: export a FlashPro Express job. True on success. */
+async function exportProgrammingJob(jobs: JobRunner, p: LiberoProject): Promise<boolean> {
+  if (!p.activeRoot) {
+    void vscode.window.showErrorMessage("The project has no root module. Set one and build first.");
+    return false;
+  }
+  const components = vscode.workspace
+    .getConfiguration("libero.export")
+    .get<string[]>("trustedFacilityComponents");
+  const out = await jobs.run({
+    title: "Export programming job",
+    spec: exportJobSpec(p, { components }),
+    hint: "Exporting a job needs up-to-date programming data: run Build to Programming File first.",
+  });
+  return out.ran && out.result.success;
 }
 
 /**

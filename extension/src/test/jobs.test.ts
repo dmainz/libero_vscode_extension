@@ -5,15 +5,17 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 import type { LiberoApi } from "../extension";
 
-/** A fake install whose `libero` runs test-support/fake-libero.js (Linux/macOS shell wrapper). */
+/** A fake install whose `libero` and `FPExpress` run test-support/fake-libero.js (Linux/macOS shell wrapper). */
 function fakeInstall(): string {
   const root = path.join(mkdtempSync(path.join(tmpdir(), "fake-libero-")), "Libero_SoC_2026.1");
   const bin = path.join(root, "Libero_SoC", "Designer", "bin");
   mkdirSync(bin, { recursive: true });
   const js = path.resolve(__dirname, "..", "..", "test-support", "fake-libero.js");
-  const exe = path.join(bin, "libero");
-  writeFileSync(exe, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`);
-  chmodSync(exe, 0o755);
+  for (const name of ["libero", "FPExpress"]) {
+    const exe = path.join(bin, name);
+    writeFileSync(exe, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`);
+    chmodSync(exe, 0o755);
+  }
   return root;
 }
 
@@ -77,5 +79,25 @@ suite("Libero jobs (fake Libero)", function () {
     await vscode.commands.executeCommand("libero.synthesize");
     const top = path.join(api.service.state.project!.projectDir, "hdl", "top.v");
     assert.strictEqual(vscode.languages.getDiagnostics(vscode.Uri.file(top)).length, 0);
+  });
+
+  test("programming reports a missing programmer", async () => {
+    process.env.FAKE_LIBERO_FAIL_STEP = "find-programmer";
+    const out = await api.jobs.program({
+      title: "Verify MPFS250T",
+      spec: { jobFile: "/nowhere/project0.job", device: "MPFS250T", action: "VERIFY" },
+    });
+    delete process.env.FAKE_LIBERO_FAIL_STEP;
+    assert.ok(out.ran);
+    assert.strictEqual(out.program.outcome, "no-programmer");
+  });
+
+  test("programming passes when every step passes", async () => {
+    const out = await api.jobs.program({
+      title: "Program MPFS250T",
+      spec: { jobFile: "/nowhere/project0.job", device: "MPFS250T", action: "PROGRAM" },
+    });
+    assert.ok(out.ran);
+    assert.strictEqual(out.program.outcome, "passed");
   });
 });

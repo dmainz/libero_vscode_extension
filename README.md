@@ -26,7 +26,8 @@ In VS Code, **Run Extension on project0 fixture** (F5) opens a development host 
 
 ## Status
 
-M0 (foundations) and M1 (edit and build an existing project) are implemented. Spike notes:
+M0 (foundations) and M1 (edit and build an existing project) are implemented. M2 (programming) is
+implemented but only tested without a board. Spike notes:
 [M0](docs/spikes/M0-project-settings.md) (reading projects), [M1](docs/spikes/M1-batch-jobs.md) (batch jobs,
-open sessions, killed jobs, file management). The plan lives in the "Libero VS Code extension: development
+open sessions, killed jobs, file management), [M2](docs/spikes/M2-programming.md) (FlashPro Express). The plan lives in the "Libero VS Code extension: development
 plan" doc.

@@ -6,7 +6,7 @@ import type { LiberoInstall } from "./install";
 import { parseLiberoLog, type JobLog } from "./log";
 
 /**
- * Runs a generated Tcl job with `libero SCRIPT:<file>` in a child process.
+ * Runs a generated Tcl job with `libero SCRIPT:<file>` (or `FPExpress SCRIPT:<file>`) in a child process.
  *
  * Success = exit code 0 AND the job-done marker AND no failed step. stderr is log
  * text, never a failure signal by itself (plan: Ubuntu /etc/redhat-release quirk).
@@ -19,6 +19,8 @@ import { parseLiberoLog, type JobLog } from "./log";
 
 export interface RunOptions {
   install: LiberoInstall;
+  /** Which program runs the script. Default libero. */
+  tool?: "libero" | "fpexpress";
   /** Tcl text of the job. */
   script: string;
   /** Value for LM_LICENSE_FILE; empty or undefined keeps the inherited environment. */
@@ -57,10 +59,12 @@ export async function runJob(options: RunOptions): Promise<RunResult> {
   if (options.licenseFile) {
     env.LM_LICENSE_FILE = options.licenseFile;
   }
-  const cmd = options.command?.(scriptPath) ?? {
-    file: options.install.libero,
-    args: [`SCRIPT:${scriptPath}`],
-  };
+  const exe = options.tool === "fpexpress" ? options.install.fpExpress : options.install.libero;
+  if (!exe && !options.command) {
+    await fs.rm(dir, { recursive: true, force: true });
+    throw new Error(`FlashPro Express was not found in ${options.install.root}.`);
+  }
+  const cmd = options.command?.(scriptPath) ?? { file: exe!, args: [`SCRIPT:${scriptPath}`] };
   const isWin = process.platform === "win32";
   const started = Date.now();
   let log = "";

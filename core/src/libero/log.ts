@@ -88,7 +88,8 @@ export function parseLiberoLog(text: string): JobLog {
       return;
     }
     const severity = SEVERITY[m[1]!.toLowerCase()]!;
-    let body = m[2]!.trim();
+    // FlashPro Express prints dialog text with its button: "... doesn't exist.  [OK]".
+    let body = m[2]!.trim().replace(/\s*\[OK\]$/, "");
     if (NOISE.some((re) => re.test(body))) {
       return;
     }

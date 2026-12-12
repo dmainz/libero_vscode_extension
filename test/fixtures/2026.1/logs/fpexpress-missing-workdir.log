@@ -1,0 +1,9 @@
+Console Mode = @@LIBEROEXT job-begin
+@@LIBEROEXT step-begin create-job
+Error:  Folder '/fixture-root/fpe2' doesn't exist.  [OK]
+Error:  The command 'create_job_project' failed.
+@@LIBEROEXT step-fail create-job
+Error:  A flashpro project must be open before running such a command.
+Error:  The command 'close_project' failed.
+Error:  Failure when executing Tcl script. [ Line 12: @@LIBEROEXT step create-job failed ]
+Error:  The Execute Script command failed.

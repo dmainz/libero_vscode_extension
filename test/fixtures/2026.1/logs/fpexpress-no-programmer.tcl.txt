@@ -1,0 +1,7 @@
+puts "@@LIBEROEXT job-begin"
+if {[catch {create_job_project -job_project_location {/fixture-root/fpe} -job_file {/fixture-root/out/project0.job} -overwrite 1} m]} { puts "@@LIBEROEXT create-fail $m" } else { puts "@@LIBEROEXT create-ok" }
+if {[catch {get_connected_programmers} m]} { puts "@@LIBEROEXT prgs-fail $m" } else { puts "@@LIBEROEXT prgs-ok <$m>" }
+if {[catch {set_programming_action -action {VERIFY}} m]} { puts "@@LIBEROEXT action-fail $m" } else { puts "@@LIBEROEXT action-ok" }
+if {[catch {run_selected_actions} m]} { puts "@@LIBEROEXT run-fail <$m>" } else { puts "@@LIBEROEXT run-ok <$m>" }
+catch {close_project}
+puts "@@LIBEROEXT job-done"

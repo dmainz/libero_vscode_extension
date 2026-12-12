@@ -3,14 +3,19 @@ import {
   dedupeMessages,
   generateJobScript,
   parseSynplifyMessages,
+  programResult,
+  generateProgramScript,
   runJob,
   scanSessions,
   stepLabel,
   type JobSpec,
   type LogMessage,
+  type ProgramResult,
+  type ProgramSpec,
   type RunResult,
 } from "@libero/core";
 import { promises as fs } from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { ProjectService } from "./projectService";
@@ -25,9 +30,20 @@ export interface JobRequest {
   onOutput?: (text: string) => void;
   /** External cancellation (e.g. a task being terminated). */
   signal?: AbortSignal;
+  /** Added to the error message when the job fails. */
+  hint?: string;
 }
 
 export type JobOutcome = { ran: false; reason: string } | { ran: true; result: RunResult };
+
+export interface ProgramRequest {
+  title: string;
+  /** The work folder is created and removed by the runner. */
+  spec: Omit<ProgramSpec, "workDir">;
+}
+
+export type ProgramOutcome =
+  { ran: false; reason: string } | { ran: true; result: RunResult; program: ProgramResult };
 
 type Status =
   | { kind: "idle" }
@@ -112,26 +128,83 @@ export class JobRunner implements vscode.Disposable {
       spec = { ...spec, convert: { backupFile } };
     }
 
+    try {
+      const result = await this.execute(req.title, generateJobScript(spec), "libero", req);
+      await this.publishDiagnostics(result, req.replaceDiagnostics ?? true);
+      this.report(req.title, result, req.hint);
+      this.setStatus({ kind: "done", title: req.title, result });
+      return { ran: true, result };
+    } catch (e) {
+      this.startFailed("Libero", e);
+      return { ran: false, reason: "spawn-failed" };
+    } finally {
+      await this.service.reload();
+    }
+  }
+
+  /**
+   * Runs FlashPro Express on an exported programming job. Does not touch the Libero
+   * project, so it is allowed while the Libero GUI has the project open.
+   */
+  async program(req: ProgramRequest): Promise<ProgramOutcome> {
+    if (this.current) {
+      void vscode.window.showWarningMessage(
+        "A Libero job is already running. Cancel it or wait for it to finish.",
+      );
+      return { ran: false, reason: "busy" };
+    }
+    const { install } = this.service.state;
+    if (!install?.fpExpress) {
+      void vscode.window.showErrorMessage(
+        install
+          ? `FlashPro Express was not found in ${install.root}.`
+          : "No Libero install found. Set libero.installPath.",
+      );
+      return { ran: false, reason: "no-fpexpress" };
+    }
+    const workDir = await fs.mkdtemp(path.join(os.tmpdir(), "libero-fpexpress-"));
+    const spec: ProgramSpec = { ...req.spec, workDir };
+    try {
+      const result = await this.execute(req.title, generateProgramScript(spec), "fpexpress", {});
+      const program = programResult(result, spec);
+      this.reportProgram(req.title, result, program);
+      this.setStatus({ kind: "done", title: req.title, result });
+      return { ran: true, result, program };
+    } catch (e) {
+      this.startFailed("FlashPro Express", e);
+      return { ran: false, reason: "spawn-failed" };
+    } finally {
+      await fs.rm(workDir, { recursive: true, force: true });
+    }
+  }
+
+  /** One tracked run: output channel, progress with cancel, status bar. */
+  private async execute(
+    title: string,
+    script: string,
+    tool: "libero" | "fpexpress",
+    req: Pick<JobRequest, "onOutput" | "signal">,
+  ): Promise<RunResult> {
+    const { project, install } = this.service.state;
     const ac = new AbortController();
     req.signal?.addEventListener("abort", () => ac.abort(), { once: true });
     this.current = ac;
     this.changed.fire(true);
-    this.setStatus({ kind: "running", title: req.title });
+    this.setStatus({ kind: "running", title });
     const config = vscode.workspace.getConfiguration("libero");
     const licenseFile = config.get<string>("licenseFile") || undefined;
-    const started = new Date();
     this.output.appendLine("");
-    this.output.appendLine(`===== ${req.title} — ${project.name} — ${started.toLocaleString()} =====`);
-
+    this.output.appendLine(`===== ${title} — ${project?.name ?? ""} — ${new Date().toLocaleString()} =====`);
     try {
-      const result = await vscode.window.withProgress(
-        { location: vscode.ProgressLocation.Notification, title: `Libero: ${req.title}`, cancellable: true },
+      return await vscode.window.withProgress(
+        { location: vscode.ProgressLocation.Notification, title: `Libero: ${title}`, cancellable: true },
         (progress, token) => {
           token.onCancellationRequested(() => ac.abort());
           let pending = "";
           return runJob({
             install: install!,
-            script: generateJobScript(spec),
+            tool,
+            script,
             licenseFile,
             signal: ac.signal,
             onOutput: (text) => {
@@ -145,31 +218,45 @@ export class JobRunner implements vscode.Disposable {
                 if (m) {
                   const label = stepLabel(m[1]!);
                   progress.report({ message: label });
-                  this.setStatus({ kind: "running", title: req.title, step: label });
+                  this.setStatus({ kind: "running", title, step: label });
                 }
               }
             },
           });
         },
       );
-      await this.publishDiagnostics(result, req.replaceDiagnostics ?? true);
-      this.report(req.title, result);
-      this.setStatus({ kind: "done", title: req.title, result });
-      return { ran: true, result };
-    } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
-      this.output.appendLine(`[error] Could not start Libero: ${message}`);
-      void vscode.window.showErrorMessage(`Could not start Libero: ${message}`);
-      this.setStatus({ kind: "idle" });
-      return { ran: false, reason: "spawn-failed" };
     } finally {
       this.current = undefined;
       this.changed.fire(false);
-      await this.service.reload();
     }
   }
 
-  private report(title: string, r: RunResult) {
+  private startFailed(what: string, e: unknown) {
+    const message = e instanceof Error ? e.message : String(e);
+    this.output.appendLine(`[error] Could not start ${what}: ${message}`);
+    void vscode.window.showErrorMessage(`Could not start ${what}: ${message}`);
+    this.setStatus({ kind: "idle" });
+  }
+
+  private reportProgram(title: string, r: RunResult, p: ProgramResult) {
+    const secs = Math.round(r.durationMs / 1000);
+    this.output.appendLine(`===== ${title}: ${p.outcome} (exit ${r.exitCode ?? r.signal}, ${secs} s) =====`);
+    if (p.outcome === "passed") {
+      void vscode.window.showInformationMessage(`Libero: ${title} — ${p.message}`);
+    } else if (p.outcome === "cancelled") {
+      void vscode.window.showWarningMessage(
+        `Libero: ${title} cancelled. An interrupted PROGRAM or ERASE can leave the device unprogrammed.`,
+      );
+    } else {
+      void vscode.window.showErrorMessage(`Libero: ${title} — ${p.message}`, "Show Log").then((c) => {
+        if (c) {
+          this.showLog();
+        }
+      });
+    }
+  }
+
+  private report(title: string, r: RunResult, hint?: string) {
     const secs = Math.round(r.durationMs / 1000);
     const failed = r.parsed.steps.find((s) => s.status === "failed");
     this.output.appendLine(
@@ -184,7 +271,7 @@ export class JobRunner implements vscode.Disposable {
       const where = failed ? `${stepLabel(failed.name)} failed` : "failed";
       void vscode.window
         .showErrorMessage(
-          `Libero: ${title} — ${where}${firstError ? `: ${firstError}` : ""}`,
+          `Libero: ${title} — ${where}${firstError ? `: ${firstError}` : ""}${hint ? ` ${hint}` : ""}`,
           "Show Log",
           "Show Problems",
         )

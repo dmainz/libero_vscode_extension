@@ -73,6 +73,12 @@
             "SNVM"
           ],
           "markdownDescription": "Components in the exported trusted-facility programming file (`-trusted_facility_file_components`)."
+        },
+        "libero.program.programmer": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "FlashPro programmer id to use (e.g. `S200XTYQWQ`). Empty: the only connected programmer; programming stops if several are connected."
         }
       }
     },
@@ -215,6 +221,17 @@
         "title": "Open in Libero",
         "category": "Libero",
         "icon": "$(link-external)"
+      },
+      {
+        "command": "libero.programDevice",
+        "title": "Program Device",
+        "category": "Libero",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "libero.exportProgrammingJob",
+        "title": "Export Programming Job (FlashPro Express)",
+        "category": "Libero"
       }
     ],
     "menus": {
@@ -303,6 +320,16 @@
           "command": "libero.showJobLog",
           "when": "view == libero.project",
           "group": "3_libero@2"
+        },
+        {
+          "command": "libero.exportProgrammingJob",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@7"
+        },
+        {
+          "command": "libero.programDevice",
+          "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
+          "group": "2_flow@8"
         }
       ],
       "commandPalette": [

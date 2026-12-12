@@ -1,0 +1,6 @@
+open_project -project {/fixture-root/fpe/project0/project0.pro}
+foreach a {VERIFY ERASE DEVICE_INFO READ_IDCODE VERIFY_DIGEST ENC_DATA_AUTHENTICATION BOGUS PROGRAM} {
+  if {[catch {set_programming_action -name {MPFS250T} -action $a} m]} { puts "@@LIBEROEXT action-fail $a" } else { puts "@@LIBEROEXT action-ok $a" }
+}
+run_selected_actions
+puts "@@LIBEROEXT job-done"

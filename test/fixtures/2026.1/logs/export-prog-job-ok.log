@@ -1,0 +1,461 @@
+Console Mode = Reading file '/fixture-root/p0/component/work/PF_CCC_C0/PF_CCC_C0.v'.
+The project0 project was opened.
+The following file(s) have syntax errors:
+Error:syntax error near '(': /fixture-root/p0/stimulus/clocking_tb.v(54)
+Error:syntax error near '.': /fixture-root/p0/stimulus/clocking_tb.v(57)
+Error:module 'clocking_tb' ignored due to previous errors: /fixture-root/p0/stimulus/clocking_tb.v(67)
+Software Version: 2026.1.0.17
+Info:  No timing constraint has been associated to the 'Place and Route' tool. 'Place and Route' will be run in non Timing Driven mode.
+INFO: The option "Abort flow if errors are found in PDC" is turned ON in Project Settings> Design flow page. The Place & Route tool will fail if errors are found in associated PDC files. Please uncheck the option to ignore the errors and continue running the tool
+***** Place and Route Configurations *****
+Timing-driven            : OFF
+Power-driven             : OFF
+I/O Register Combining   : OFF
+Global Pins Demotion     : OFF
+Driver Replication       : OFF
+High-effort              : OFF
+Repair min-delay         : OFF
+Incremental              : OFF
+
+INFO: No User PDC file(s) was specified.
+
+Running the I/O Bank and Globals Assigner.
+Info:  I/O Bank and Globals Assigner identified 0 fixed I/O macros, 5 unfixed I/O macros
+
+I/O Bank and Globals Assigner completed successfully.
+Total time spent in I/O Bank and Globals Assigner: 4 seconds
+
+Placer V5.0 - 2026.1.0
+Design: top                             Started: Sat Dec 12 13:23:34 2026
+
+Initializing Normal-Effort Standard Placement ...
+Clustering ...
+Placing ...
+Improving placement ...
+
+TMR Report:
+   Total number of TMR FFs                                              :   75
+   Number of separated TMR FFs placed with minimum spacing of 1 cluster :   75
+   Generated the list of TMR FFs in tmr_report.csv.
+End of placement.
+
+Placer Runtime Summary   :
+Clustering (1 pass)      : 0 seconds
+Placement                : 2 seconds
+Improvement              : 0 seconds
+
+Placer completed successfully.
+
+Design: top
+Finished: Sat Dec 12 13:23:49 2026
+Total CPU Time:     00:00:15            Total Elapsed Time: 00:00:15
+Total Memory Usage: 1573.8 Mbytes
+                        o - o - o - o - o - o
+
+
+Router
+Design: top                             Started: Sat Dec 12 13:23:53 2026
+
+
+Router completed successfully.
+
+Design: top
+Finished: Sat Dec 12 13:24:10 2026
+Total CPU Time:     00:00:15            Total Elapsed Time: 00:00:17
+Total Memory Usage: 4886.7 Mbytes
+                        o - o - o - o - o - o
+
+Resource Usage
++---------------------------+------+--------+------------+
+| Type                      | Used | Total  | Percentage |
++---------------------------+------+--------+------------+
+| 4LUT                      | 66   | 254196 | 0.03       |
+| DFF                       | 79   | 254196 | 0.03       |
+| Logic Element             | 99   | 254196 | 0.04       |
+| I/Os using I/O Registers  | 0    | 372    | 0.00       |
+| I/O Register Flip-Flops   | 0    | 1116   | 0.00       |
+| -- Input  I/O Flip-Flops  | 0    | 372    | 0.00       |
+| -- Output I/O Flip-Flops  | 0    | 372    | 0.00       |
+| -- Enable I/O Flip-Flops  | 0    | 372    | 0.00       |
++---------------------------+------+--------+------------+
+
+I/O Placement
++--------+-------+------------+
+| Type   | Count | Percentage |
++--------+-------+------------+
+| Locked |  0    | 0.00%      |
+| Placed |  5    | 100.00%    |
++--------+-------+------------+
+
+Completed writing pin report files.
+Place and Route Elapsed Time: 0.82 minutes.
+Warning:  You are about to 'Generate FPGA Array Data' without all IOs assigned and locked.  This is not recommended.
+          Do you want to continue? [OK]
+Warning: You are about to Generate FPGA Array Data without all IOs assigned and locked.  This is not recommended.
+Generating FPGA array data.
+INFO: Writing PCBIT information for Lock Bits in file: /fixture-root/p0/designer/top/top_init_config_lock_bits.txt ...
+INFO: PCBIT information used for generating Design_Initialization_Data_Report file.
+Info: Generated map file /fixture-root/p0/designer/top/top.map
+FPGA array data completed successfully.
+Info:  Memory files have been generated successfully
+Error:  Please run 'Generate FPGA Array Data' tool before running command 'configure_snvm'.
+Info:  'Generate design initialization data' has completed successfully.
+Info:  Stage 1 initialization client has been added to sNVM.
+Info:  Bitstream not generated for uPROM. The configuration file:  is either absent, unreadable, or empty. Use the Design and Memory Initialization tool in the design flow to configure uPROM if needed.
+Info:  Found sNVM configuration file: /fixture-root/p0/designer/top/SNVM.cfg
+Warning:  Bitstream not generated for eNVM. The configuration file:  is either absent, unreadable, or empty. Use the Design and Memory Initialization tool in the design flow to configure eNVM if needed.
+Info: Generated dca file /fixture-root/p0/designer/top/top.dca
+Generating Bitstream File to program Fabric and sNVM...
+Software Version: 2026.1.0.17
+Opened '/fixture-root/p0/designer/top/top_fp/top.pro'
+PDB file '/fixture-root/p0/designer/top/top.pdb' has been loaded successfully.
+DESIGN : top;  CHECKSUM : 9399;  PDB_VERSION : 1.9
+Load Programming Data(s) Finished : Sat Dec 12 13:25:34 2026 (Elapsed time 00:00:00)
+Info:  Programming Interface selected is JTAG.
+Info:  Design version: 0
+File/Folder '/fixture-root/p0/designer/top/top.ppd' will be overwritten.
+Successfully exported PPD file for currently secured device: '/fixture-root/p0/designer/top/top.ppd'; file programs Fabric and sNVM.
+Fabric component bitstream digest: 29223e18b5544cc5c27f79a7c09cf037af45e4074b9bae65b040ae8991420de6
+sNVM component bitstream digest: e0a9e3470b0b94d798297773d89e3735b3b47d687d55b1430c52571174902e45
+Entire bitstream digest: 27957f2868c72e8fefd73f8a4ce93519dd86ee76b6687b701e967d4ac36f7f0a
+Finished: Sat Dec 12 13:26:04 2026 (Elapsed time 00:00:30)
+
+Project saved.
+Project closed.
+Info:  Exported log file: /fixture-root/p0/designer/top/top_fp/top_generateBitstream.log
+Generating Bitstream File Finished: Sat Dec 12 13:26:12 2026 (Elapsed time 00:00:44)
+
+@@LIBEROEXT state Tool inputs are out of date
+Warning:  Back Level protection is disabled in the Configure Security tool. Back Level version will not be programmed. To enable Back Level protection go to the Configure Security tool, Update policy
+INFO: The option "Abort flow if errors are found in SDC" is turned ON in Project Settings> Design flow page. The Synthesis tool will fail if errors are found in associated SDC files. Please uncheck the option to ignore the errors and continue running the tool
+
+Info: Active implementation is 'synthesis'
+Starting Synplify Pro ME...
+/proc/sys/vm/admin_reserve_kbytes:8192
+/proc/sys/vm/compact_unevictable_allowed:1
+/proc/sys/vm/compaction_proactiveness:20
+/proc/sys/vm/defrag_mode:0
+/proc/sys/vm/dirty_background_bytes:0
+/proc/sys/vm/dirty_background_ratio:10
+/proc/sys/vm/dirty_bytes:0
+/proc/sys/vm/dirty_expire_centisecs:3000
+/proc/sys/vm/dirty_ratio:20
+/proc/sys/vm/dirty_writeback_centisecs:500
+/proc/sys/vm/dirtytime_expire_seconds:43200
+/proc/sys/vm/enable_soft_offline:1
+/proc/sys/vm/extfrag_threshold:500
+/proc/sys/vm/hugetlb_optimize_vmemmap:0
+/proc/sys/vm/hugetlb_shm_group:0
+/proc/sys/vm/laptop_mode:0
+/proc/sys/vm/legacy_va_layout:0
+/proc/sys/vm/lowmem_reserve_ratio:256        256        32        0        0
+/proc/sys/vm/max_map_count:1048576
+/proc/sys/vm/memfd_noexec:0
+/proc/sys/vm/memory_failure_early_kill:0
+/proc/sys/vm/memory_failure_recovery:1
+/proc/sys/vm/min_free_kbytes:67584
+/proc/sys/vm/min_slab_ratio:5
+/proc/sys/vm/min_unmapped_ratio:1
+/proc/sys/vm/mmap_min_addr:65536
+/proc/sys/vm/movable_gigantic_pages:0
+/proc/sys/vm/nr_hugepages:0
+/proc/sys/vm/nr_hugepages_mempolicy:0
+/proc/sys/vm/nr_overcommit_hugepages:0
+/proc/sys/vm/numa_stat:1
+/proc/sys/vm/numa_zonelist_order:Node
+/proc/sys/vm/oom_dump_tasks:1
+/proc/sys/vm/oom_kill_allocating_task:0
+/proc/sys/vm/overcommit_kbytes:0
+/proc/sys/vm/overcommit_memory:0
+/proc/sys/vm/overcommit_ratio:50
+/proc/sys/vm/page-cluster:3
+/proc/sys/vm/page_lock_unfairness:5
+/proc/sys/vm/panic_on_oom:0
+/proc/sys/vm/percpu_pagelist_high_fraction:0
+/proc/sys/vm/stat_interval:1
+/proc/sys/vm/swappiness:60
+/proc/sys/vm/unprivileged_userfaultfd:0
+/proc/sys/vm/user_reserve_kbytes:131072
+/proc/sys/vm/vfs_cache_pressure:100
+/proc/sys/vm/vfs_cache_pressure_denom:100
+/proc/sys/vm/watermark_boost_factor:15000
+/proc/sys/vm/watermark_scale_factor:10
+/proc/sys/vm/zone_reclaim_mode:0
+
+------ Message Queues --------
+key        msqid      owner      perms      used-bytes   messages
+
+------ Shared Memory Segments --------
+key        shmid      owner      perms      bytes      nattch     status
+
+------ Semaphore Arrays --------
+key        semid      owner      perms      nsems
+
+CST
+Ubuntu 24.04.5 LTS
+###########################################################[
+Option definition override for: enable_hydra_infer_clocks_from_latch_data
+
+                               Synplify Pro (R)
+
+                 Version Y-2026.03M for linux64 - May 25, 2026
+
+[Synplify copyright banner removed from fixture]
+
+Starting:    /opt/microchip/Libero_SoC_2026.1/Libero_SoC/Synplify_Pro/linux_a_64/mbin/synbatch
+Install:     /opt/microchip/Libero_SoC_2026.1/Libero_SoC/Synplify_Pro
+Hostname:    fixture-host
+Date:        Sat Dec 12 13:26:15 2026
+Version:     Y-2026.03M
+
+Arguments:   -product synplify_base -licensetype synplifypro_actel -batch -log synplify.log top_syn.tcl
+ProductType: synplify_pro
+
+License checkout: synplifypro_actel
+License: synplifypro_actel from server fixture-host
+Licensed Vendor: actel
+License Option: actel_oem
+
+Running in Vendor Mode
+
+
+
+
+log file: "/fixture-root/p0/synthesis/top.srr"
+Running: synthesis in foreground
+
+Running top_syn|synthesis
+
+Running Flow: compile (Compile) on top_syn|synthesis
+# Sat Dec 12 13:26:15 2026
+
+Running Flow: compile_flow (Compile Process) on top_syn|synthesis
+# Sat Dec 12 13:26:15 2026
+
+Running: compiler (Compile Input) on top_syn|synthesis
+# Sat Dec 12 13:26:15 2026
+Process ID: 35366
+Copied /fixture-root/p0/synthesis/synwork/top_comp.srs to /fixture-root/p0/synthesis/top.srs
+
+compiler completed
+# Sat Dec 12 13:26:17 2026
+
+Return Code: 0
+Run Time:00h:00m:01s
+
+Running: multi_srs_gen (Multi-srs Generator) on top_syn|synthesis
+# Sat Dec 12 13:26:17 2026
+Process ID: 35418
+
+multi_srs_gen completed
+# Sat Dec 12 13:26:17 2026
+
+Return Code: 0
+Run Time:00h:00m:00s
+Copied /fixture-root/p0/synthesis/synwork/top_mult.srs to /fixture-root/p0/synthesis/top.srs
+Complete: Compile Process on top_syn|synthesis
+
+Running: premap (Premap) on top_syn|synthesis
+# Sat Dec 12 13:26:17 2026
+Process ID: 35434
+
+premap completed with warnings
+# Sat Dec 12 13:26:18 2026
+
+Return Code: 1
+Run Time:00h:00m:01s
+Complete: Compile on top_syn|synthesis
+
+Running Flow: map (Map) on top_syn|synthesis
+# Sat Dec 12 13:26:18 2026
+License granted for 4 parallel jobs
+
+Running: fpga_mapper (Map & Optimize) on top_syn|synthesis
+# Sat Dec 12 13:26:18 2026
+Process ID: 35449
+Copied /fixture-root/p0/synthesis/synwork/top_m.srm to /fixture-root/p0/synthesis/top.srm
+
+fpga_mapper completed with warnings
+# Sat Dec 12 13:26:19 2026
+
+Return Code: 1
+Run Time:00h:00m:01s
+Complete: Map on top_syn|synthesis
+Complete: Logic Synthesis on top_syn|synthesis
+TCL script complete: "top_syn.tcl"
+exit status=0
+exit status=0
+License checkin: synplifypro_actel
+Info: [127205813]:  CMPPF_149: Added 'ADLIB:ICB_CLKINT' instance type before pin 'ccc0/PF_CCC_C0_0/clkint_0:A'.
+Info: [127205813]:  CMPPF_149: Added 'ADLIB:CRN_INT' instance type before pin 'ccc0/PF_CCC_C0_0/pll_inst_0:REF_CLK_0'.
+
+===============================================================================.
+
+Info: Global design data:
+      Total globals:                       2
+      Globals that cannot be demoted:      1
+      Globals considered for demotion:     1
+
+
+Info: List of globals that cannot be demoted:
+    CLK    ASYN   DATA   Instance Name
+    ---    ----   ----   -------------
+    4      0      0      'ccc0/PF_CCC_C0_0/clkint_0'
+
+Info: List of globals considered for demotion:
+    CLK    ASYN   DATA   Instance Name
+    ---    ----   ----   -------------
+    75     0      1      'clk_cZ'
+
+Info: Demotion information:
+      Disconnected 1 data pins from global 'clk_cZ'. This behavior is controlled by the 'Minimum fanout of non-clock nets to be kept on globals' threshold in the tool options for the Synthesize step. Typically, the low-skew global resources are used for clock and reset nets. When using global resources for data nets, consider the data path effect of global insertion delay and added buffer delay when the net drives carry chain logic.
+Info: [127205381]:  CMPPF_302: Added 0 row global instances.
+Info: [127205382]:  CMPPF_303: Deleted 0 global instances.
+
+===============================================================================.
+
+Cleaning tool 'Place and Route'...
+Deleting '/fixture-root/p0/designer/top/top_pinrpt_name.rpt'
+Deleting '/fixture-root/p0/designer/top/top_pinrpt_number.rpt'
+Deleting '/fixture-root/p0/designer/top/top_pinrpt_boardlayout.csv'
+Deleting '/fixture-root/p0/designer/top/top_pinrpt_boardlayout.xml'
+Deleting '/fixture-root/p0/designer/top/top_bankrpt.rpt'
+Deleting '/fixture-root/p0/designer/top/top_delayinstance.rpt'
+Deleting '/fixture-root/p0/designer/top/top_layout_ioff.xml'
+Deleting '/fixture-root/p0/designer/top/top_layout_log.log'
+Cleaning tool 'Generate FPGA Array Data'...
+Info: Cleaning tool 'Generate Design Initialization Data' for design 'top'.
+Info:  Cleaning tool 'Generate Design Initialization Data' has completed successfully.
+Info:  All Initialization clients have been removed.
+Cleaning tool 'Generate Design Initialization Data'...
+Deleting '/fixture-root/p0/designer/top/Design_Initialization_Data_Report.xml'
+Deleting '/fixture-root/p0/designer/top/Design_Initialization_Data_Report.txt'
+Info:  Cleaning tool 'Generate Design Initialization Data' has completed successfully.
+       All Initialization clients have been removed.
+Cleaning tool 'Generate Bitstream'...
+Deleting '/fixture-root/p0/designer/top/top_fp/top_generateBitstream.log'
+Synthesis completed.
+Info:  No timing constraint has been associated to the 'Place and Route' tool. 'Place and Route' will be run in non Timing Driven mode.
+INFO: The option "Abort flow if errors are found in PDC" is turned ON in Project Settings> Design flow page. The Place & Route tool will fail if errors are found in associated PDC files. Please uncheck the option to ignore the errors and continue running the tool
+***** Place and Route Configurations *****
+Timing-driven            : OFF
+Power-driven             : OFF
+I/O Register Combining   : OFF
+Global Pins Demotion     : OFF
+Driver Replication       : OFF
+High-effort              : OFF
+Repair min-delay         : OFF
+Incremental              : OFF
+
+INFO: No User PDC file(s) was specified.
+
+Running the I/O Bank and Globals Assigner.
+Info:  I/O Bank and Globals Assigner identified 0 fixed I/O macros, 5 unfixed I/O macros
+
+I/O Bank and Globals Assigner completed successfully.
+Total time spent in I/O Bank and Globals Assigner: 4 seconds
+
+Placer V5.0 - 2026.1.0
+Design: top                             Started: Sat Dec 12 13:26:32 2026
+
+Initializing Normal-Effort Standard Placement ...
+Clustering ...
+Placing ...
+Improving placement ...
+
+TMR Report:
+   Total number of TMR FFs                                              :   75
+   Number of separated TMR FFs placed with minimum spacing of 1 cluster :   75
+   Generated the list of TMR FFs in tmr_report.csv.
+End of placement.
+
+Placer Runtime Summary   :
+Clustering (1 pass)      : 0 seconds
+Placement                : 2 seconds
+Improvement              : 0 seconds
+
+Placer completed successfully.
+
+Design: top
+Finished: Sat Dec 12 13:26:47 2026
+Total CPU Time:     00:00:15            Total Elapsed Time: 00:00:15
+Total Memory Usage: 1573.8 Mbytes
+                        o - o - o - o - o - o
+
+
+Router
+Design: top                             Started: Sat Dec 12 13:26:51 2026
+
+
+Router completed successfully.
+
+Design: top
+Finished: Sat Dec 12 13:27:09 2026
+Total CPU Time:     00:00:16            Total Elapsed Time: 00:00:18
+Total Memory Usage: 4886.7 Mbytes
+                        o - o - o - o - o - o
+
+Resource Usage
++---------------------------+------+--------+------------+
+| Type                      | Used | Total  | Percentage |
++---------------------------+------+--------+------------+
+| 4LUT                      | 66   | 254196 | 0.03       |
+| DFF                       | 79   | 254196 | 0.03       |
+| Logic Element             | 99   | 254196 | 0.04       |
+| I/Os using I/O Registers  | 0    | 372    | 0.00       |
+| I/O Register Flip-Flops   | 0    | 1116   | 0.00       |
+| -- Input  I/O Flip-Flops  | 0    | 372    | 0.00       |
+| -- Output I/O Flip-Flops  | 0    | 372    | 0.00       |
+| -- Enable I/O Flip-Flops  | 0    | 372    | 0.00       |
++---------------------------+------+--------+------------+
+
+I/O Placement
++--------+-------+------------+
+| Type   | Count | Percentage |
++--------+-------+------------+
+| Locked |  0    | 0.00%      |
+| Placed |  5    | 100.00%    |
++--------+-------+------------+
+
+Completed writing pin report files.
+Place and Route Elapsed Time: 0.82 minutes.
+Warning:  You are about to 'Generate FPGA Array Data' without all IOs assigned and locked.  This is not recommended.
+          Do you want to continue? [OK]
+Warning: You are about to Generate FPGA Array Data without all IOs assigned and locked.  This is not recommended.
+Generating FPGA array data.
+INFO: Writing PCBIT information for Lock Bits in file: /fixture-root/p0/designer/top/top_init_config_lock_bits.txt ...
+INFO: PCBIT information used for generating Design_Initialization_Data_Report file.
+Info: Generated map file /fixture-root/p0/designer/top/top.map
+FPGA array data completed successfully.
+Info:  Memory files have been generated successfully
+Info:  'Generate design initialization data' has completed successfully.
+Info:  Stage 1 initialization client has been added to sNVM.
+Exporting FlashPro Express Job...
+
+Info:  Bitstream not generated for uPROM. The configuration file:  is either absent, unreadable, or empty. Use the Design and Memory Initialization tool in the design flow to configure uPROM if needed.
+Info:  Found sNVM configuration file: /fixture-root/p0/designer/top/SNVM.cfg
+Warning:  Bitstream not generated for eNVM. The configuration file:  is either absent, unreadable, or empty. Use the Design and Memory Initialization tool in the design flow to configure eNVM if needed.
+Info: Generated dca file /fixture-root/p0/designer/top/top.dca
+Exporting Bitstream File(s)...
+Software Version: 2026.1.0.17
+Opened '/fixture-root/p0/designer/top/top_fp/top.pro'
+PDB file '/fixture-root/p0/designer/top/top.pdb' has been loaded successfully.
+DESIGN : top;  CHECKSUM : 9399;  PDB_VERSION : 1.9
+Load Programming Data(s) Finished : Sat Dec 12 13:28:35 2026 (Elapsed time 00:00:00)
+Info:  Programming Interface selected is JTAG.
+Info:  Design version: 0
+Successfully generated bitstream file and it has been added to the job container; file programs Fabric and sNVM.
+Fabric component bitstream digest: 29223e18b5544cc5c27f79a7c09cf037af45e4074b9bae65b040ae8991420de6
+sNVM component bitstream digest: e0a9e3470b0b94d798297773d89e3735b3b47d687d55b1430c52571174902e45
+Entire bitstream digest: 27957f2868c72e8fefd73f8a4ce93519dd86ee76b6687b701e967d4ac36f7f0a
+Finished: Sat Dec 12 13:29:05 2026 (Elapsed time 00:00:30)
+
+Project saved.
+Project closed.
+Info:  Exported log file: /fixture-root/p0/designer/top/top_fp/top_exportJob.log
+Exporting Bitstream File(s) Finished: Sat Dec 12 13:29:13 2026 (Elapsed time 00:00:44)
+
+
+@@LIBEROEXT b-ok
+The project0 project was closed.
+The Execute Script command succeeded.

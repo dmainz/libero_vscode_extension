@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -8,6 +8,10 @@ import {
   associateJob,
   buildJob,
   discoverInstall,
+  exportJobSpec,
+  findProgrammingJobs,
+  generateProgramScript,
+  programResult,
   findProjects,
   generateJobScript,
   readProject,
@@ -24,7 +28,8 @@ import {
  *   LIBERO_INTEGRATION=1             enable
  *   LIBERO_SAMPLE_PROJECT=<folder>   a Libero project folder to copy (required)
  *   LIBERO_LICENSE_FILE=<value>      passed as LM_LICENSE_FILE (else inherited)
- *   LIBERO_INTEGRATION_FULL=1        also build through to an exported programming file (minutes)
+ *   LIBERO_INTEGRATION_FULL=1        also build through to an exported programming file, export a
+ *                                    FlashPro Express job and run VERIFY with FlashPro Express (minutes)
  */
 const enabled = process.env.LIBERO_INTEGRATION === "1";
 const sample = process.env.LIBERO_SAMPLE_PROJECT;
@@ -117,5 +122,28 @@ describe.skipIf(!enabled)("Libero integration (real batch jobs)", () => {
       expect(r.log).toMatch(/Successfully exported STAPL file/);
     },
     1_800_000,
+  );
+
+  it.skipIf(process.env.LIBERO_INTEGRATION_FULL !== "1")(
+    "exports a FlashPro Express job and runs VERIFY",
+    async (ctx) => {
+      if (!prjx || !install?.fpExpress) {
+        return ctx.skip();
+      }
+      const p = await reload();
+      const exp = await run(exportJobSpec(p));
+      expect(exp.success, exp.log.slice(-3000)).toBe(true);
+      const [job] = await findProgrammingJobs(p.projectDir);
+      expect(job, "no .job in designer/*/export").toBeDefined();
+      const workDir = path.join(work, "fpexpress");
+      mkdirSync(workDir);
+      const spec = { jobFile: job!.path, workDir, device: p.device.die, action: "VERIFY" as const };
+      const r = await runJob({ install, tool: "fpexpress", script: generateProgramScript(spec) });
+      const result = programResult(r, spec);
+      // Without a board: no-programmer. With one, VERIFY passes only if it holds this design.
+      expect(["no-programmer", "passed", "failed"], r.log.slice(-3000)).toContain(result.outcome);
+      expect(r.parsed.steps[0]).toEqual({ name: "create-job", status: "passed" });
+    },
+    600_000,
   );
 });

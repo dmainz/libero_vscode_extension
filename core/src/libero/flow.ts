@@ -1,3 +1,4 @@
+import { programStepLabel } from "./program";
 import type { JobSpec, JobStep } from "./job";
 import { tclCommand } from "./tcl";
 
@@ -106,5 +107,5 @@ export function stepLabel(name: string): string {
   if (name === EXPORT_STEP) {
     return "Export programming file";
   }
-  return FLOW_STEPS.find((s) => s.tool === name)?.label ?? name;
+  return FLOW_STEPS.find((s) => s.tool === name)?.label ?? programStepLabel(name) ?? name;
 }

@@ -6,6 +6,9 @@ import {
   associateJob,
   buildJob,
   buildProject,
+  exportJobSpec,
+  generateProgramScript,
+  type ProgramSpec,
   generateJobScript,
   removeFileJob,
   renameFileJob,
@@ -37,6 +40,7 @@ const cases: Record<string, JobSpec> = {
     "/work/project0/constraint/user.sdc",
   ]),
   "associate-clear": associateJob(project, "synthesis", []),
+  "export-prog-job": exportJobSpec(project),
   "convert-with-backup": {
     ...buildJob(PRJX, "project0", "synthesize"),
     convert: { backupFile: "/work/backup.zip" },
@@ -47,6 +51,35 @@ describe("generated jobs match golden files", () => {
   for (const [name, spec] of Object.entries(cases)) {
     it(name, () => {
       const actual = generateJobScript(spec);
+      const p = path.join(GOLDEN, `${name}.tcl`);
+      if (process.env.UPDATE_GOLDEN || !existsSync(p)) {
+        writeFileSync(p, actual);
+      }
+      expect(actual).toBe(readFileSync(p, "utf8"));
+    });
+  }
+});
+
+const programCases: Record<string, ProgramSpec> = {
+  "fpexpress-verify": {
+    jobFile: "/work/project0/designer/top/export/project0.job",
+    workDir: "/tmp/fpe",
+    device: "MPFS250T",
+    action: "VERIFY",
+  },
+  "fpexpress-program-named": {
+    jobFile: "/work/project0/designer/top/export/project0.job",
+    workDir: "/tmp/fpe",
+    device: "MPFS250T",
+    action: "PROGRAM",
+    programmer: "S200XTYQWQ",
+  },
+};
+
+describe("generated FlashPro Express scripts match golden files", () => {
+  for (const [name, spec] of Object.entries(programCases)) {
+    it(name, () => {
+      const actual = generateProgramScript(spec);
       const p = path.join(GOLDEN, `${name}.tcl`);
       if (process.env.UPDATE_GOLDEN || !existsSync(p)) {
         writeFileSync(p, actual);
