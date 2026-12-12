@@ -111,7 +111,7 @@ export function registerCommands(service: ProjectService, jobs: JobRunner): vsco
       if (!kind) {
         return;
       }
-      const origin = await pickOrigin(p, kind);
+      const origin = await pickOrigin(p, kind, true);
       if (!origin) {
         return;
       }
@@ -389,18 +389,39 @@ async function pickKind(name?: string): Promise<AddableKind | undefined> {
   )?.fileKind;
 }
 
-async function pickOrigin(p: LiberoProject, kind: AddableKind): Promise<FileOrigin | undefined> {
+async function pickOrigin(
+  p: LiberoProject,
+  kind: AddableKind,
+  newFile = false,
+): Promise<FileOrigin | undefined> {
   const preferred = preferredOrigin(p);
   if (!canImport(kind)) {
     return "linked";
   }
-  const items: Array<{ label: string; description: string; origin: FileOrigin }> = [
-    { label: "Import", description: "copy into the project folder", origin: "imported" },
-    { label: "Link", description: "keep the file where it is", origin: "linked" },
-  ];
+  const items: Array<{ label: string; description: string; origin: FileOrigin }> = newFile
+    ? [
+        {
+          label: "In the project folder",
+          description: `create it in ${DEFAULT_FOLDERS[kind]}${path.sep}`,
+          origin: "imported",
+        },
+        {
+          label: "Somewhere else",
+          description: "choose a folder; the project links to it",
+          origin: "linked",
+        },
+      ]
+    : [
+        { label: "Import", description: "copy into the project folder", origin: "imported" },
+        { label: "Link", description: "keep the file where it is", origin: "linked" },
+      ];
   items.sort((a) => (a.origin === preferred ? -1 : 1));
   items[0]!.description += " (how this project holds its files)";
-  return (await vscode.window.showQuickPick(items, { placeHolder: "Import or link?" }))?.origin;
+  return (
+    await vscode.window.showQuickPick(items, {
+      placeHolder: newFile ? "Where should the new file go?" : "Import or link?",
+    })
+  )?.origin;
 }
 
 function defaultName(kind: AddableKind): string {

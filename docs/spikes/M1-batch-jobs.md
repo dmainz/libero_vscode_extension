@@ -30,7 +30,13 @@ optionally saves (build jobs), closes the project, and raises an error so the ex
 - `open_project` creates `<project>/tooldata/libero.<pid>` (content `libero\n1\nlibero,<pid>:<port>:0`).
   `close_project` removes it.
 - On Linux, `libero_bin` holds the `.prjx` open as a file descriptor while the project is open.
-- Neither is documented. Both were seen in batch mode. **To verify: the Libero GUI creates the same marker.**
+- Neither is documented. Both were seen in batch mode. The GUI creates the same marker: Libero 2026.1 GUI
+  started without arguments, project opened from inside it → `tooldata/libero.<pid>` with the same
+  three-line content (`libero,<pid>:<port>:0`), pid = `libero_bin`, which also holds the `.prjx` open.
+  `scanSessions` reported it as open (evidence: marker). Seen 2026-12-12.
+- `libero <project>.prjx` opens the GUI on that project (used by "Open in Libero"; not in the Tcl
+  reference). Confirmed by the owner 2026-12-12. With another GUI already holding the only license seat, the
+  new GUI stops at the license dialog instead.
 
 `core/src/libero/session.ts` checks markers (pid alive, and on Linux that the pid's command line names
 Libero), then scans `/proc/*/fd` on Linux. Stale markers are reported and left alone: they are Libero's files.
@@ -83,15 +89,25 @@ initialization client to PolarFire SoC designs.
 
 ## License
 
+The owner's license has one `ACTEL_BASESOC` seat. The GUI takes it at start-up, so a second GUI shows
+"There is no valid Libero license available". Batch jobs do not need that seat: with the GUI holding it,
+`open_project` and `run_tool -name SYNTHESIZE` on a copy of project0 still succeeded (Synplify checks out its
+own `synplifypro_actel` license). Seen 2026-12-12.
+
 `LM_LICENSE_FILE` is only set by the owner's `run_libero.sh`; there is no `~/.flexlmrc`. A VS Code started
 from the desktop does not have it, hence the `libero.licenseFile` setting.
 
+## Synplify profile rewrite (resolved)
+
+Opening the project rewrites the Synplify Pro ME profile in the `.prjx` (`BATCH=1`→`0`, `PARAM` cleared). Not
+batch-specific: the GUI made the same change to the owner's project0 (`.prjx` written 8 s after "Open in
+Libero", 2026-12-12). The GUI's Project > Tool Profiles > Edit Profile dialog for it shows only Name, Tool
+integrator, Version and Location, so these fields are not user settings. Batch synthesis still passes
+`-licensetype synplifypro_actel -batch -log synplify.log` to Synplify (`.srr` "Arguments:" line). No restore
+needed.
+
 ## Still open
 
-- The GUI creates `tooldata/libero.<pid>` (needs a GUI session).
-- `libero <project>.prjx` opens the GUI on that project ("Open in Libero"; not in the Tcl reference).
-- The Synplify profile rewrite on batch open (`BATCH=1`→`0`, `PARAM` cleared). Batch synthesis works with the
-  rewritten profile (all builds above); whether the GUI notices or restores it needs a GUI session.
 - Whether `run_tool` re-runs an up-to-date step or skips it. "Build to programming file" runs every step
   explicitly, as Microchip's flow script does.
 - Windows: process-group kill uses `taskkill /T /F`; untested.
