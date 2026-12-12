@@ -1,0 +1,334 @@
+KEY LIBERO "2026.1"
+KEY CAPTURE "2026.1.0.17"
+KEY DEFAULT_IMPORT_LOC ""
+KEY DEFAULT_OPEN_LOC ""
+KEY ProjectID "0"
+KEY HDLTechnology "VERILOG"
+KEY VERILOGMODE "SYSTEMVERILOG"
+KEY VHDLMODE "VHDL2008"
+KEY SYSTEMVERILOGMFCU "FALSE"
+KEY UseConstraintFlowTechnology "TRUE"
+KEY VendorTechnology_Family "PolarFireSoC"
+KEY VendorTechnology_Die "PA5SOC250T"
+KEY VendorTechnology_Package "fcg1152"
+KEY VendorTechnology_Speed "-1"
+KEY VendorTechnology_DieVoltage "1.05"
+KEY VendorTechnology_PART_RANGE "EXT"
+KEY VendorTechnology_DSW_VCCA_VOLTAGE_RAMP_RATE ""
+KEY VendorTechnology_IO_DEFT_STD "LVCMOS18"
+KEY VendorTechnology_OPCONR ""
+KEY VendorTechnology_PLL_SUPPLY ""
+KEY VendorTechnology_RAD_EXPOSURE ""
+KEY VendorTechnology_RESERVEMIGRATIONPINS "1"
+KEY VendorTechnology_RESTRICTPROBEPINS "1"
+KEY VendorTechnology_RESTRICTSPIPINS "0"
+KEY VendorTechnology_SYSTEM_CONTROLLER_SUSPEND_MODE "0"
+KEY VendorTechnology_TARGETDEVICESFORMIGRATION "PA5SOC250T"
+KEY VendorTechnology_TEMPR "EXT"
+KEY VendorTechnology_UNUSED_MSS_IO_RESISTOR_PULL "None"
+KEY VendorTechnology_VCCI_1.2_VOLTR "EXT"
+KEY VendorTechnology_VCCI_1.5_VOLTR "EXT"
+KEY VendorTechnology_VCCI_1.8_VOLTR "EXT"
+KEY VendorTechnology_VCCI_2.5_VOLTR "EXT"
+KEY VendorTechnology_VCCI_3.3_VOLTR "EXT"
+KEY VendorTechnology_VOLTR "EXT"
+KEY ProjectLocation "/home/user/Documents/Libero/project0"
+KEY ProjectDescription ""
+KEY UseRootLocationForLinkedFiles "FALSE"
+KEY RootLocationENVForLinkedFiles ""
+KEY RootLocationForLinkedFiles ""
+KEY GlobalIncludePaths ""
+KEY Pa4PeripheralNewSeq "GOOD"
+KEY MemoryMapDrcSeverity "FALSE"
+KEY LossOfDataDRCSeverity "TRUE"
+KEY IdWidthMismatchDRCSeverity "TRUE"
+KEY SimulationType "VERILOG"
+KEY Vendor "Actel"
+KEY ActiveRoot "top::work"
+LIST REVISIONS
+VALUE="Impl1",NUM=1
+CURREV=1
+ENDLIST
+LIST GlobalIncludeFileList
+ENDLIST
+LIST FileManager
+VALUE "<project>/component/Actel/SgCore/PF_CCC/2.2.222/PF_CCC.cxf,actgen_cxf"
+STATE="utd"
+TIME="1796300830"
+SIZE="279"
+PARENT="<project>/component/work/PF_CCC_C0/PF_CCC_C0.cxf"
+PARENT="<project>/component/work/PF_CCC_C1/PF_CCC_C1.cxf"
+ENDFILE
+VALUE "<project>/component/work/clocking/clocking.cxf,actgen_cxf"
+STATE="utd"
+TIME="1796301222"
+SIZE="1894"
+ENDFILE
+VALUE "<project>/component/work/clocking/clocking.v,hdl"
+STATE="utd"
+TIME="1796301221"
+SIZE="1748"
+PARENT="<project>/component/work/clocking/clocking.cxf"
+IS_READONLY="TRUE"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C0/PF_CCC_C0.cxf,actgen_cxf"
+STATE="utd"
+TIME="1795885476"
+SIZE="18512"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C0/PF_CCC_C0.v,hdl"
+STATE="utd"
+TIME="1795885476"
+SIZE="10073"
+PARENT="<project>/component/work/PF_CCC_C0/PF_CCC_C0.cxf"
+IS_READONLY="TRUE"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.cxf,actgen_cxf"
+STATE="utd"
+TIME="1795885476"
+SIZE="609"
+PARENT="<project>/component/work/PF_CCC_C0/PF_CCC_C0.cxf"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v,hdl"
+STATE="utd"
+TIME="1795885476"
+SIZE="4270"
+PARENT="<project>/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.cxf"
+IS_READONLY="TRUE"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v,hdl"
+STATE="utd"
+TIME="1795885476"
+SIZE="4361"
+PARENT="<project>/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.cxf"
+IS_READONLY="TRUE"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C1/PF_CCC_C1.cxf,actgen_cxf"
+STATE="utd"
+TIME="1796300833"
+SIZE="18356"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C1/PF_CCC_C1.v,hdl"
+STATE="utd"
+TIME="1796300830"
+SIZE="9983"
+PARENT="<project>/component/work/PF_CCC_C1/PF_CCC_C1.cxf"
+IS_READONLY="TRUE"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.cxf,actgen_cxf"
+STATE="utd"
+TIME="1796300830"
+SIZE="457"
+PARENT="<project>/component/work/PF_CCC_C1/PF_CCC_C1.cxf"
+ENDFILE
+VALUE "<project>/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v,hdl"
+STATE="utd"
+TIME="1796300830"
+SIZE="3823"
+PARENT="<project>/component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.cxf"
+IS_READONLY="TRUE"
+ENDFILE
+VALUE "<project>/constraint/io/top.pdc,io_pdc"
+STATE="utd"
+TIME="1795871037"
+SIZE="503"
+ENDFILE
+VALUE "<project>/constraint/user.sdc,sdc"
+STATE="utd"
+TIME="1795882673"
+SIZE="99"
+IS_TARGET="TRUE"
+ENDFILE
+VALUE "<project>/hdl/top.v,hdl"
+STATE="utd"
+TIME="1796302478"
+SIZE="1280"
+ENDFILE
+VALUE "<project>/stimulus/clocking_tb.v,tb_hdl"
+STATE="utd"
+TIME="1796301395"
+SIZE="1515"
+ENDFILE
+VALUE "<project>/synthesis/top.so,so"
+STATE="utd"
+TIME="1795792689"
+SIZE="213"
+ENDFILE
+VALUE "<project>/synthesis/top.vm,syn_vm"
+STATE="ood"
+TIME="1795872958"
+SIZE="2082"
+ENDFILE
+VALUE "<project>/synthesis/top_syn.prj,prj"
+STATE="utd"
+TIME="1795792689"
+SIZE="2631"
+ENDFILE
+VALUE "<project>/synthesis/top_vm.sdc,syn_sdc"
+STATE="utd"
+TIME="1795792689"
+SIZE="753"
+ENDFILE
+ENDLIST
+LIST UsedFile
+ENDLIST
+LIST NewModulesInfo
+ENDLIST
+LIST AssociatedStimulus
+ENDLIST
+LIST Other_Association
+ENDLIST
+LIST SimulationOptions
+UseAutomaticDoFile=true
+IncludeWaveDo=false
+Type=max
+RunTime=1000ns
+Resolution=1ps
+VsimOpt=
+VcomOpt=
+VlogOpt=
+EntityName=testbench
+TopInstanceName=<top>_0
+DoFileName=
+DoFileName2=wave.do
+DoFileParams=
+DisplayDUTWave=false
+LogAllSignals=false
+DisablePulseFiltering=false
+DumpVCD=false
+VCDFileName=power.vcd
+VHDL2008=false
+Verilog2001=false
+SystemVerilog=false
+TimeUnit=1
+TimeUnitBase=ns
+Precision=100
+PrecisionBase=ps
+SdfCorner=slow_lv_ht
+PliPath=/opt/microchip/Libero_SoC_2026.1/Libero_SoC/Designer/lib/questasim/pli/pf_crypto_lin_questa_me64_pli.so
+UseCustomPliPath=false
+ENDLIST
+LIST ModelSimLibPath
+UseCustomPath=FALSE
+LibraryPath=
+ENDLIST
+LIST GlobalFlowOptions
+GenerateHDLAfterSynthesis=FALSE
+GenerateHDLAfterPhySynthesis=FALSE
+RunDRCAfterSynthesis=FALSE
+AutoCheckConstraints=TRUE
+UpdateModelSimIni=TRUE
+NoIOMode=FALSE
+PeriInitStandalone=FALSE
+OnDemandBuildDH=TRUE
+EnableViewDraw=FALSE
+UpdateViewDrawIni=TRUE
+GenerateHDLFromSchematic=TRUE
+VmNetlistFlowOn=TRUE
+EnableDesignSeparationOn=FALSE
+EnableSETMitigationOn=FALSE
+DisplayFanoutLimit=10
+AbortFlowOnPDCErrorsOn=TRUE
+AbortFlowOnSDCErrorsOn=TRUE
+AbortFlowOn3.3V_IO_ON=FALSE
+InstantiateInSmartDesign=TRUE
+FlashProInputFile=pdb
+SmartGenCompileReport=T
+ENDLIST
+LIST PhySynthesisOptions
+ENDLIST
+LIST Profiles
+NAME="SoftConsole"
+FUNCTION="SoftwareIDE"
+TOOL="SoftConsole"
+LOCATION="eclipse.exe"
+PARAM=""
+BATCH=0
+LICENSE=""
+IS32BIT="1"
+EndProfile
+NAME="Synplify Pro ME"
+FUNCTION="Synthesis"
+TOOL="Synplify Pro ME"
+LOCATION="/opt/microchip/Libero_SoC_2026.1/Libero_SoC/Synplify_Pro/bin/synplify_pro"
+PARAM="-licensetype synplifypro_actel -batch -log synplify.log"
+BATCH=1
+LICENSE=""
+IS32BIT="1"
+EndProfile
+NAME="QuestaSim ME"
+FUNCTION="Simulation"
+TOOL="QuestaSim ME"
+LOCATION="/opt/microchip/Libero_SoC_2026.1/Libero_SoC/QuestaSim_Pro/linux_x86_64/vsim"
+PARAM=""
+BATCH=0
+LICENSE=""
+IS32BIT="1"
+EndProfile
+NAME="Identify Debugger"
+FUNCTION="IdentifyDebugger"
+TOOL="Identify Debugger"
+LOCATION="/opt/microchip/Libero_SoC_2026.1/Libero_SoC/Identify/bin/identify_debugger"
+PARAM=""
+BATCH=0
+LICENSE=""
+IS32BIT="1"
+EndProfile
+ENDLIST
+LIST ProjectState5.1
+ENDLIST
+LIST ExcludePackageForSimulation
+ENDLIST
+LIST ExcludePackageForSynthesis
+ENDLIST
+LIST IncludeModuleForSimulation
+ENDLIST
+LIST CDBOrder
+ENDLIST
+LIST UserCustomizedFileList
+ENDLIST
+LIST OpenedFileList
+ORIENTATION;HORIZONTAL
+Timing Report Explorer;Timing Report Explorer;0
+Reports;Reports;0
+ReportsCurrentItem;Project Summary:project0.log
+StartPage;StartPage;0
+HDL;hdl/top.v;0
+Constraint Manager;Constraint Manager;0
+HDL;stimulus/clocking_tb.v;0
+SmartDesign;clocking;0
+ACTIVEVIEW;hdl/top.v
+ENDLIST
+LIST ModuleSubBlockList
+LIST "clocking::work","component/work/clocking/clocking.cxf","TRUE","FALSE"
+SUBBLOCK "PF_CCC_C1::work","component/work/PF_CCC_C1/PF_CCC_C1.v","TRUE","FALSE"
+ENDLIST
+LIST "PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL::work","component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v","FALSE","FALSE"
+ENDLIST
+LIST "PF_CCC_C0::work","component/work/PF_CCC_C0/PF_CCC_C0.v","TRUE","FALSE"
+SUBBLOCK "PF_CCC_C0_PF_CCC_C0_0_PF_CCC::work","component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v","FALSE","FALSE"
+ENDLIST
+LIST "PF_CCC_C0_PF_CCC_C0_0_PF_CCC::work","component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v","FALSE","FALSE"
+SUBBLOCK "PF_CCC_C0_PF_CCC_C0_0_PLL_EXT_FEEDBACK_MODE_RTL::work","component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v","FALSE","FALSE"
+ENDLIST
+LIST "PF_CCC_C1::work","component/work/PF_CCC_C1/PF_CCC_C1.v","TRUE","FALSE"
+SUBBLOCK "PF_CCC_C1_PF_CCC_C1_0_PF_CCC::work","component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v","FALSE","FALSE"
+ENDLIST
+LIST "PF_CCC_C1_PF_CCC_C1_0_PF_CCC::work","component/work/PF_CCC_C1/PF_CCC_C1_0/PF_CCC_C1_PF_CCC_C1_0_PF_CCC.v","FALSE","FALSE"
+ENDLIST
+LIST "top::work","hdl/top.v","FALSE","FALSE"
+SUBBLOCK "PF_CCC_C0::work","component/work/PF_CCC_C0/PF_CCC_C0.v","TRUE","FALSE"
+ENDLIST
+ENDLIST
+LIST ActiveTestBenchList
+ENDLIST
+LIST IOTabList
+VALUE "constraint/io/top.pdc"
+ENDLIST
+LIST FPTabList
+ENDLIST
+LIST TimingTabList
+VALUE "constraint/user.sdc"
+ENDLIST
+LIST FDCTabList
+ENDLIST

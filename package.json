@@ -1,0 +1,29 @@
+{
+  "name": "libero-vscode",
+  "private": true,
+  "description": "Monorepo for the Libero SoC VS Code extension: editor-free core, language server, and VS Code client.",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "core",
+    "server",
+    "extension"
+  ],
+  "scripts": {
+    "build": "npm run build -w core && npm run build -w server && npm run compile -w extension",
+    "check-types": "npm run build -w core && npm run check-types --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build -w core && npm run test -w core && npm run test -w server",
+    "test:extension": "npm run build && npm run test -w extension",
+    "package": "npm run build -w core && npm run build -w server && npm run package -w extension"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vitest": "^3.2.4"
+  }
+}

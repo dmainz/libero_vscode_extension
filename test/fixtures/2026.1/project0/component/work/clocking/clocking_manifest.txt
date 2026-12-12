@@ -1,0 +1,11 @@
+Microchip Technology Inc. - Microchip Libero Software Release 2026.1 (Version 2026.1.0.17)
+
+Date      :  Thu Dec  3 06:33:42 2026
+Project   :  /home/user/Documents/Libero/project0
+Component :  clocking
+Family    :  PolarFireSoC
+
+
+HDL source files for all Synthesis and Simulation tools:
+    /home/user/Documents/Libero/project0/component/work/clocking/clocking.v
+

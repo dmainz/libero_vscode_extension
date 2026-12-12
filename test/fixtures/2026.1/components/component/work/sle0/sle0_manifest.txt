@@ -1,0 +1,11 @@
+Microchip Technology Inc. - Microchip Libero Software Release 2026.1 (Version 2026.1.0.17)
+
+Date      :  Wed Nov 25 15:32:34 2026
+Project   :  /home/user/Documents/Libero/BASE_DESIGN_9C34320F
+Component :  sle0
+Family    :  PolarFireSoC
+
+
+HDL source files for all Synthesis and Simulation tools:
+    /home/user/Documents/Libero/BASE_DESIGN_9C34320F/component/work/sle0/sle0.v
+

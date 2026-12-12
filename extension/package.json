@@ -1,0 +1,138 @@
+{
+  "name": "libero",
+  "displayName": "Libero",
+  "description": "Work on Microchip Libero SoC projects (PolarFire, PolarFire SoC) from VS Code, with Libero running headless.",
+  "version": "0.0.1",
+  "publisher": "libero-vscode",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "fpga",
+    "libero",
+    "polarfire",
+    "microchip"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/*.prjx"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Libero",
+      "properties": {
+        "libero.installPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Libero SoC install folder (the one holding `LiberoConfig.txt`, e.g. `/opt/microchip/Libero_SoC_2026.1`) or the `libero` executable. Empty: search `PATH`, then common install locations."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "libero",
+          "title": "Libero",
+          "icon": "media/libero.svg"
+        }
+      ]
+    },
+    "views": {
+      "libero": [
+        {
+          "id": "libero.project",
+          "name": "Libero Project"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "libero.project",
+        "contents": "No Libero project (.prjx) found in this workspace.\n[Refresh](command:libero.refreshProject)",
+        "when": "!libero.hasProject"
+      }
+    ],
+    "commands": [
+      {
+        "command": "libero.selectProject",
+        "title": "Select Active Project",
+        "category": "Libero",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "libero.refreshProject",
+        "title": "Reload Project",
+        "category": "Libero",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "libero.showInstall",
+        "title": "Show Libero Install",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.openProjectFile",
+        "title": "Open .prjx",
+        "category": "Libero",
+        "icon": "$(go-to-file)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "libero.selectProject",
+          "when": "view == libero.project && libero.projectCount > 1",
+          "group": "navigation@1"
+        },
+        {
+          "command": "libero.refreshProject",
+          "when": "view == libero.project",
+          "group": "navigation@2"
+        },
+        {
+          "command": "libero.openProjectFile",
+          "when": "view == libero.project && libero.hasProject",
+          "group": "navigation@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "libero.openProjectFile",
+          "when": "libero.hasProject"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && node esbuild.js --production",
+    "vsix": "vsce package --no-dependencies --allow-missing-repository --skip-license",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile",
+    "check-types": "tsc --noEmit",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@libero/core": "0.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.0",
+    "@types/vscode": "~1.95.0",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.6.2",
+    "esbuild": "^0.25.12",
+    "npm-run-all": "^4.1.5"
+  }
+}

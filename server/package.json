@@ -1,0 +1,24 @@
+{
+  "name": "@libero/server",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Language server for Libero Tcl, PDC, SDC and HDL macro completion. Editor-agnostic.",
+  "main": "dist/server.js",
+  "types": "dist/server.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@libero/core": "0.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.12"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0"
+  }
+}

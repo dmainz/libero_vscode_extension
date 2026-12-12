@@ -1,0 +1,20 @@
+{
+  "name": "@libero/core",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Editor-free core: Libero project model, install discovery, and (later) the Libero runner.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0"
+  }
+}

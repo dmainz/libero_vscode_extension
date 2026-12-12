@@ -1,0 +1,29 @@
+# Libero VS Code extension (monorepo)
+
+A VS Code extension for Microchip Libero SoC projects. Libero runs headless as the backend; the Libero
+project is the source of truth and is changed only through generated Libero Tcl jobs.
+
+| Package                           | What it is                                                                                |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `core/`                           | Editor-free logic: `.prjx` reader, project model, install discovery. No `vscode` imports. |
+| `server/`                         | Language server (Tcl, PDC, SDC, HDL macros). Skeleton until M4.                           |
+| `extension/`                      | VS Code client: activation, Libero Project view, commands.                                |
+| `test/fixtures/<libero-version>/` | Projects and logs from a licensed install, used by unit tests.                            |
+
+## Develop
+
+```sh
+npm install
+npm run build          # core → server → extension bundle
+npm test               # Vitest: core and server
+npm run test:extension # @vscode/test-cli: real VS Code, opens test/fixtures/2026.1/project0
+npm run lint && npm run format:check
+npm run package && npm run vsix -w extension
+```
+
+In VS Code, **Run Extension on project0 fixture** (F5) opens a development host on the fixture project.
+
+## Status
+
+M0 (foundations) is implemented. See [docs/spikes/M0-project-settings.md](docs/spikes/M0-project-settings.md)
+for the project-reading decision. The plan lives in the "Libero VS Code extension: development plan" doc.

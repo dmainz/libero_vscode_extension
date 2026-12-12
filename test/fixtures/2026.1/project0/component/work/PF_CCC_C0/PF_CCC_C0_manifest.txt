@@ -1,0 +1,15 @@
+Microchip Technology Inc. - Microchip Libero Software Release 2026.1 (Version 2026.1.0.17)
+
+Date      :  Sat Nov 28 11:04:36 2026
+Project   :  /home/user/Documents/Libero/project0
+Component :  PF_CCC_C0
+Family    :  PolarFireSoC
+
+
+HDL source files for all Synthesis and Simulation tools:
+    /home/user/Documents/Libero/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.v
+    /home/user/Documents/Libero/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/pll_ext_feedback_mode_soft_logic.v
+    /home/user/Documents/Libero/project0/component/work/PF_CCC_C0/PF_CCC_C0.v
+
+Constraint files:
+    /home/user/Documents/Libero/project0/component/work/PF_CCC_C0/PF_CCC_C0_0/PF_CCC_C0_PF_CCC_C0_0_PF_CCC.sdc
