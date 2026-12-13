@@ -3,12 +3,12 @@
 A VS Code extension for Microchip Libero SoC projects. Libero runs headless as the backend; the Libero
 project is the source of truth and is changed only through generated Libero Tcl jobs.
 
-| Package                           | What it is                                                                                |
-| --------------------------------- | ----------------------------------------------------------------------------------------- |
-| `core/`                           | Editor-free logic: `.prjx` reader, project model, install discovery. No `vscode` imports. |
-| `server/`                         | Language server (Tcl, PDC, SDC, HDL macros). Skeleton until M4.                           |
-| `extension/`                      | VS Code client: activation, Libero Project view, commands.                                |
-| `test/fixtures/<libero-version>/` | Projects and logs from a licensed install, used by unit tests.                            |
+| Package                           | What it is                                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `core/`                           | Editor-free logic: project model, install discovery, jobs, device data, HDL parsing. No `vscode` imports. |
+| `server/`                         | Language server: HDL instantiation completion (M4); Tcl, PDC and SDC in M5–M6.                            |
+| `extension/`                      | VS Code client: Libero Project view, commands, tasks, language client, slang/VHDL-LS config.              |
+| `test/fixtures/<libero-version>/` | Projects and logs from a licensed install, used by unit tests.                                            |
 
 ## Develop
 
