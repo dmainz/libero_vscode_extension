@@ -25,14 +25,15 @@ const esbuildProblemMatcherPlugin = {
 
 async function main() {
   const ctx = await esbuild.context({
-    entryPoints: ["src/extension.ts"],
+    // The language server runs in its own process from dist/server.js.
+    entryPoints: { extension: "src/extension.ts", server: "../server/src/server.ts" },
     bundle: true,
     format: "cjs",
     minify: production,
     sourcemap: !production,
     sourcesContent: false,
     platform: "node",
-    outfile: "dist/extension.js",
+    outdir: "dist",
     external: ["vscode"],
     logLevel: "silent",
     plugins: [

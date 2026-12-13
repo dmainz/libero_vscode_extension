@@ -7,8 +7,12 @@
   "private": true,
   "license": "UNLICENSED",
   "engines": {
-    "vscode": "^1.95.0"
+    "vscode": "^1.96.2"
   },
+  "extensionPack": [
+    "hudson-river-trading.vscode-slang",
+    "hbohlin.vhdl-ls"
+  ],
   "categories": [
     "Programming Languages",
     "Other"
@@ -84,6 +88,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Build the device database (pins, banks, I/O standards) automatically when a project's device has none yet. It runs Libero on a throwaway project for about a minute; your project is not touched."
+        },
+        "libero.hdl.writeServerConfigs": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Point slang-server (`.slang/server.json`) and VHDL-LS (`vhdl_ls.toml`) at the device family's macro declarations, so instances of Microchip macros are checked and navigable. The files are written in the workspace folder that holds the project; only the extension's own entries are changed."
         }
       }
     },
@@ -191,13 +200,13 @@
       },
       {
         "command": "libero.newFile",
-        "title": "New File in Project\u2026",
+        "title": "New File in Project…",
         "category": "Libero",
         "icon": "$(new-file)"
       },
       {
         "command": "libero.addExistingFile",
-        "title": "Add File to Project\u2026",
+        "title": "Add File to Project…",
         "category": "Libero",
         "icon": "$(add)"
       },
@@ -208,17 +217,17 @@
       },
       {
         "command": "libero.renameFile",
-        "title": "Rename Project File\u2026",
+        "title": "Rename Project File…",
         "category": "Libero"
       },
       {
         "command": "libero.setRoot",
-        "title": "Set Root Module\u2026",
+        "title": "Set Root Module…",
         "category": "Libero"
       },
       {
         "command": "libero.associateConstraint",
-        "title": "Associate Constraint File\u2026",
+        "title": "Associate Constraint File…",
         "category": "Libero"
       },
       {
@@ -241,6 +250,16 @@
       {
         "command": "libero.rebuildDeviceDatabase",
         "title": "Rebuild Device Database",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.showSetup",
+        "title": "Get Started",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.installSlangServer",
+        "title": "Download slang-server",
         "category": "Libero"
       }
     ],
@@ -464,6 +483,57 @@
           }
         }
       }
+    ],
+    "walkthroughs": [
+      {
+        "id": "libero.setup",
+        "title": "Get started with Libero",
+        "description": "What was installed with Libero, the slang-server download it needs for Verilog checking, and finding your Libero install.",
+        "steps": [
+          {
+            "id": "installed",
+            "title": "What was installed",
+            "description": "Libero installed two HDL extensions with it: slang (Verilog/SystemVerilog) and VHDL-LS (VHDL).\n**slang will ask to download its server, slang-server** (about 5 MB from GitHub), the first time you open Verilog files. That prompt is expected; choose Install.",
+            "media": {
+              "markdown": "media/walkthrough/installed.md"
+            }
+          },
+          {
+            "id": "slang",
+            "title": "Download slang-server",
+            "description": "Verilog errors, hover and go-to-definition need slang-server. Instantiation completion works without it.\n[Download slang-server](command:libero.installSlangServer)",
+            "media": {
+              "markdown": "media/walkthrough/slang.md"
+            },
+            "completionEvents": [
+              "onContext:libero.slangServerRunning"
+            ]
+          },
+          {
+            "id": "libero",
+            "title": "Find Libero",
+            "description": "Builds and programming run your Libero SoC install headless.\n[Show Libero Install](command:libero.showInstall)\n[Set the install folder](command:workbench.action.openSettings?%5B%22libero.installPath%22%5D)",
+            "media": {
+              "markdown": "media/walkthrough/libero.md"
+            },
+            "completionEvents": [
+              "onCommand:libero.showInstall",
+              "onSettingChanged:libero.installPath"
+            ]
+          },
+          {
+            "id": "project",
+            "title": "Open a Libero project",
+            "description": "Open the folder that holds your .prjx.\n[Open Folder](command:workbench.action.files.openFolder)",
+            "media": {
+              "markdown": "media/walkthrough/project.md"
+            },
+            "completionEvents": [
+              "onContext:libero.hasProject"
+            ]
+          }
+        ]
+      }
     ]
   },
   "scripts": {
@@ -490,5 +560,8 @@
     "@vscode/vsce": "^3.6.2",
     "esbuild": "^0.25.12",
     "npm-run-all": "^4.1.5"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
   }
 }

@@ -27,7 +27,7 @@ In VS Code, **Run Extension on project0 fixture** (F5) opens a development host 
 ## Status
 
 M0 (foundations) and M1 (edit and build an existing project) are implemented. M2 (programming) is
-implemented but only tested without a board. M3 (device service) is in progress. Spike notes:
+implemented but only tested without a board. M3 (device service) is done; M4 (HDL completion) is in progress. Spike notes:
 [M0](docs/spikes/M0-project-settings.md) (reading projects), [M1](docs/spikes/M1-batch-jobs.md) (batch jobs,
-open sessions, killed jobs, file management), [M2](docs/spikes/M2-programming.md) (FlashPro Express), [M3](docs/spikes/M3-device-data.md) (device data). The plan lives in the "Libero VS Code extension: development
+open sessions, killed jobs, file management), [M2](docs/spikes/M2-programming.md) (FlashPro Express), [M3](docs/spikes/M3-device-data.md) (device data), [M4](docs/spikes/M4-hdl-macros.md) (macros and components). The plan lives in the "Libero VS Code extension: development
 plan" doc.

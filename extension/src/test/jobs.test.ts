@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
@@ -16,6 +16,19 @@ function fakeInstall(): string {
     writeFileSync(exe, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`);
     chmodSync(exe, 0o755);
   }
+  // A hand-written macro library in Synplify's layout (not copied from Microchip files).
+  const lib = path.join(root, "Libero_SoC", "Synplify_Pro", "lib");
+  mkdirSync(path.join(lib, "vhd"), { recursive: true });
+  mkdirSync(path.join(lib, "generic"));
+  writeFileSync(path.join(lib, "vhd", "location.map"), "library PolarFire @ $LIB/generic/fake.vhd;\n");
+  writeFileSync(
+    path.join(lib, "generic", "fake.v"),
+    "module CLKINT(Y, A) /* synthesis syn_black_box */;\n input A;\n output Y;\nendmodule\n",
+  );
+  writeFileSync(
+    path.join(lib, "generic", "fake.vhd"),
+    "package COMPONENTS is\nCOMPONENT CLKINT\n  port(A : in STD_LOGIC; Y : out STD_LOGIC);\nEND COMPONENT;\nend COMPONENTS;\n",
+  );
   return root;
 }
 
@@ -99,6 +112,67 @@ suite("Libero jobs (fake Libero)", function () {
     });
     assert.ok(out.ran);
     assert.strictEqual(out.program.outcome, "passed");
+  });
+
+  test("completes a family macro into a full instantiation", async () => {
+    await api.hdl.start();
+    await api.hdl.update();
+    assert.ok(api.hdl.stubs.verilog, "macro stubs were generated");
+    const dir = mkdtempSync(path.join(tmpdir(), "hdl-doc-"));
+    const file = path.join(dir, "top.v");
+    writeFileSync(file, "module top(input a, output y);\n  CLK\nendmodule\n");
+    const doc = await vscode.workspace.openTextDocument(file);
+    await vscode.window.showTextDocument(doc);
+    const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(1, 5),
+    );
+    const item = list.items.find((i) => (typeof i.label === "string" ? i.label : i.label.label) === "CLKINT");
+    assert.ok(item, `CLKINT offered; got ${list.items.length} items`);
+    const text =
+      item.insertText instanceof vscode.SnippetString ? item.insertText.value : String(item.insertText);
+    assert.strictEqual(text, "CLKINT ${1:CLKINT_0} (\n    .Y(${2}),\n    .A(${3})\n);");
+    await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
+  });
+
+  test("installs slang-server and VHDL-LS alongside, and leaves the fixture's folder alone", () => {
+    // Installed with this extension (extension pack), but not activation dependencies: a
+    // download prompt in slang's extension must not hold this extension's activation.
+    const own = vscode.extensions.getExtension("libero-vscode.libero")!;
+    assert.deepStrictEqual(own.packageJSON.extensionDependencies ?? [], []);
+    for (const id of ["hudson-river-trading.vscode-slang", "hbohlin.vhdl-ls"]) {
+      assert.ok(vscode.extensions.getExtension(id), `${id} is installed`);
+    }
+    // Server config files are written only outside extension tests (the fixture is read-only).
+    const root = vscode.workspace.workspaceFolders![0]!.uri.fsPath;
+    assert.ok(!existsSync(path.join(root, ".slang")), "no .slang folder in the fixture");
+    assert.ok(!existsSync(path.join(root, "vhdl_ls.toml")), "no vhdl_ls.toml in the fixture");
+  });
+
+  test("tells new users about the slang-server download in a Get Started walkthrough", async () => {
+    const own = vscode.extensions.getExtension("libero-vscode.libero")!;
+    const walk = (
+      own.packageJSON.contributes.walkthroughs as {
+        id: string;
+        steps: { id: string; media: { markdown: string } }[];
+      }[]
+    ).find((w) => w.id === "libero.setup")!;
+    assert.ok(walk, "walkthrough contributed");
+    assert.deepStrictEqual(
+      walk.steps.map((s) => s.id),
+      ["installed", "slang", "libero", "project"],
+    );
+    for (const s of walk.steps) {
+      assert.ok(existsSync(path.join(own.extensionPath, s.media.markdown)), `${s.media.markdown} exists`);
+    }
+    const commands = await vscode.commands.getCommands(true);
+    for (const c of ["libero.showSetup", "libero.installSlangServer"]) {
+      assert.ok(commands.includes(c), `${c} registered`);
+    }
+    // The package must ship the language server next to the extension.
+    const ignore = readFileSync(path.join(own.extensionPath, ".vscodeignore"), "utf8");
+    assert.match(ignore, /^!dist\/server\.js$/m);
   });
 
   test("builds the device database and shows it in the project view", async () => {

@@ -3,6 +3,18 @@
 Work on Microchip Libero SoC projects (PolarFire and PolarFire SoC) from VS Code. Libero runs headless
 as the backend; the Libero project (its `.prjx` and folders) stays the source of truth.
 
+> **Installing Libero also installs two extensions, and one of them asks to download a program.**
+>
+> - **slang** (`hudson-river-trading.vscode-slang`) handles Verilog/SystemVerilog. The first time
+>   you open Verilog files, **slang asks to download slang-server**, its language server: about 5 MB
+>   from slang-server's GitHub releases, asked once. Choose **Install**. The prompt comes from slang, not Libero.
+> - **VHDL-LS** (`hbohlin.vhdl-ls`) handles VHDL. Its server is included, so it downloads nothing.
+>
+> Without slang-server, the project view, builds, programming and instantiation completion still
+> work, but Verilog errors, hover and go-to-definition do not. **Libero: Get Started** (opened
+> after install) explains this and has a **Download slang-server** button. If you already have
+> slang-server, set `slang.path` and skip the download.
+
 ## Status
 
 - **Project view** (M0): device, files, constraint associations, components, Libero version check.
@@ -23,6 +35,18 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
   project's device, built once per Libero version and device (about a minute, in a throwaway Libero
   project; your project is not touched) and cached. When the device changes, I/O constraints that no
   longer fit are listed in the Problems panel; saving a PDC file checks it again.
+- **Instantiation completion** (M4): in a Verilog or VHDL file, type a macro (`CLKINT`) or a
+  generated component name (`PF_CCC_C0`) at the start of a line and pick it: a complete instantiation
+  with named ports and parameters is inserted. Only the project family's macros are offered, and a
+  regenerated component's new ports appear without a reload.
+- **HDL editing** (M4) comes from two extensions installed with this one: slang-server
+  (Verilog/SystemVerilog) and VHDL-LS. The extension points them at the family's macro
+  declarations by writing `.slang/server.json` and, for VHDL projects, `vhdl_ls.toml` in the
+  workspace folder. Only its own entries in those files are changed. Macro instances are then
+  checked, so a wrong port name is an error, and hover and go-to-definition work on them. On first
+  use slang-server's extension asks to download its server (about 5 MB). Completion works without
+  it; if the server is still not running 20 seconds after start-up, the Libero extension says what
+  is missing and offers the install.
 
 ## Settings
 

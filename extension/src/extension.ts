@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { registerCommands } from "./commands";
 import { DeviceService } from "./deviceService";
+import { HdlClient, showSetup } from "./hdlClient";
 import { JobRunner } from "./jobRunner";
 import { ProjectService } from "./projectService";
 import { ProjectTreeProvider } from "./projectTree";
@@ -11,6 +12,7 @@ export interface LiberoApi {
   readonly tree: ProjectTreeProvider;
   readonly jobs: JobRunner;
   readonly devices: DeviceService;
+  readonly hdl: HdlClient;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<LiberoApi> {
@@ -25,6 +27,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
       vscode.workspace.getConfiguration("libero").get<boolean>("deviceDatabase.autoBuild", true),
   );
   const tree = new ProjectTreeProvider(service, devices);
+  // Extension tests open a read-only fixture; LIBERO_TEST_WRITE_SERVER_CONFIGS=1 lets a test that
+  // works on a scratch copy exercise the config writer.
+  const hdl = new HdlClient(
+    context,
+    service,
+    log,
+    context.extensionMode !== vscode.ExtensionMode.Test ||
+      process.env.LIBERO_TEST_WRITE_SERVER_CONFIGS === "1",
+  );
   jobs.onDidChangeRunning((r) => void vscode.commands.executeCommand("setContext", "libero.jobRunning", r));
 
   context.subscriptions.push(
@@ -33,10 +44,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
     tree,
     jobs,
     devices,
+    hdl,
     ...registerCommands(service, jobs),
     vscode.commands.registerCommand("libero.rebuildDeviceDatabase", () => devices.build(true)),
     vscode.tasks.registerTaskProvider(TASK_TYPE, new LiberoTaskProvider(service, jobs)),
     vscode.window.registerTreeDataProvider("libero.project", tree),
+    vscode.commands.registerCommand("libero.showSetup", () => showSetup()),
+    vscode.commands.registerCommand("libero.installSlangServer", () => hdl.installSlangServer()),
     vscode.commands.registerCommand("libero.refreshProject", () => service.refresh()),
     vscode.commands.registerCommand("libero.selectProject", () => service.pick()),
     vscode.commands.registerCommand("libero.openProjectFile", async () => {
@@ -73,7 +87,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
   await service.refresh();
   // Serve the device database from the cache, or start building it, without delaying activation.
   void devices.update();
-  return { service, tree, jobs, devices };
+  hdl.start().catch((e: unknown) => log.error(`Libero language server did not start: ${String(e)}`));
+  return { service, tree, jobs, devices, hdl };
 }
 
 export function deactivate() {}
