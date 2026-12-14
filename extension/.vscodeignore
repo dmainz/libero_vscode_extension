@@ -6,3 +6,5 @@
 !README.md
 !CHANGELOG.md
 !LICENSE*
+!syntaxes/**
+!tcl-language-configuration.json

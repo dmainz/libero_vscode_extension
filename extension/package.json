@@ -25,7 +25,8 @@
   ],
   "activationEvents": [
     "workspaceContains:**/*.prjx",
-    "onCommand:workbench.action.tasks.runTask"
+    "onCommand:workbench.action.tasks.runTask",
+    "onLanguage:tcl"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -260,6 +261,11 @@
       {
         "command": "libero.installSlangServer",
         "title": "Download slang-server",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.rebuildTclSchema",
+        "title": "Rebuild Tcl Command Table",
         "category": "Libero"
       }
     ],
@@ -533,6 +539,26 @@
             ]
           }
         ]
+      }
+    ],
+    "languages": [
+      {
+        "id": "tcl",
+        "aliases": [
+          "Tcl",
+          "tcl"
+        ],
+        "extensions": [
+          ".tcl"
+        ],
+        "configuration": "./tcl-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tcl",
+        "scopeName": "source.tcl",
+        "path": "./syntaxes/tcl.tmLanguage.json"
       }
     ]
   },

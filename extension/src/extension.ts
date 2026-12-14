@@ -6,6 +6,7 @@ import { JobRunner } from "./jobRunner";
 import { ProjectService } from "./projectService";
 import { ProjectTreeProvider } from "./projectTree";
 import { LiberoTaskProvider, TASK_TYPE } from "./tasks";
+import { TclSchemaService } from "./tclSchemaService";
 
 export interface LiberoApi {
   readonly service: ProjectService;
@@ -13,6 +14,7 @@ export interface LiberoApi {
   readonly jobs: JobRunner;
   readonly devices: DeviceService;
   readonly hdl: HdlClient;
+  readonly tcl: TclSchemaService;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<LiberoApi> {
@@ -36,6 +38,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
     context.extensionMode !== vscode.ExtensionMode.Test ||
       process.env.LIBERO_TEST_WRITE_SERVER_CONFIGS === "1",
   );
+  const tcl = new TclSchemaService(
+    context,
+    service,
+    jobs,
+    hdl,
+    log,
+    context.extensionMode !== vscode.ExtensionMode.Test &&
+      vscode.workspace.getConfiguration("libero").get<boolean>("deviceDatabase.autoBuild", true),
+  );
   jobs.onDidChangeRunning((r) => void vscode.commands.executeCommand("setContext", "libero.jobRunning", r));
 
   context.subscriptions.push(
@@ -45,8 +56,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
     jobs,
     devices,
     hdl,
+    tcl,
     ...registerCommands(service, jobs),
     vscode.commands.registerCommand("libero.rebuildDeviceDatabase", () => devices.build(true)),
+    vscode.commands.registerCommand("libero.rebuildTclSchema", () => tcl.rebuild(true)),
     vscode.tasks.registerTaskProvider(TASK_TYPE, new LiberoTaskProvider(service, jobs)),
     vscode.window.registerTreeDataProvider("libero.project", tree),
     vscode.commands.registerCommand("libero.showSetup", () => showSetup()),
@@ -88,7 +101,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
   // Serve the device database from the cache, or start building it, without delaying activation.
   void devices.update();
   hdl.start().catch((e: unknown) => log.error(`Libero language server did not start: ${String(e)}`));
-  return { service, tree, jobs, devices, hdl };
+  void tcl.update();
+  return { service, tree, jobs, devices, hdl, tcl };
 }
 
 export function deactivate() {}

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Tcl",
+  "scopeName": "source.tcl",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#line"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "begin": "(^|;)\\s*(#)",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.comment.tcl"
+        }
+      },
+      "end": "(?<!\\\\)$",
+      "name": "comment.line.number-sign.tcl"
+    },
+    "line": {
+      "patterns": [
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#variable"
+        },
+        {
+          "include": "#substitution"
+        },
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#keyword"
+        },
+        {
+          "include": "#flag"
+        },
+        {
+          "include": "#number"
+        }
+      ]
+    },
+    "keyword": {
+      "match": "\\b(proc|if|elseif|else|then|for|foreach|while|switch|return|break|continue|catch|try|on|finally|error|set|unset|global|upvar|variable|namespace|source|package|puts|expr|eval|uplevel|lappend|append|incr|list|lindex|llength|lsort|lsearch|string|file|open|close|dict|array|info|after|exit)\\b(?![-:])",
+      "name": "keyword.control.tcl"
+    },
+    "flag": {
+      "match": "(?<=\\s)-[A-Za-z_]\\w*\\b",
+      "name": "variable.parameter.option.tcl"
+    },
+    "variable": {
+      "patterns": [
+        {
+          "match": "\\$\\{[^}]*\\}",
+          "name": "variable.other.tcl"
+        },
+        {
+          "match": "\\$(::)?[A-Za-z_][\\w:]*(\\([^)]*\\))?",
+          "name": "variable.other.tcl"
+        }
+      ]
+    },
+    "substitution": {
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.tcl"
+        }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.tcl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#line"
+        }
+      ]
+    },
+    "string": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.tcl",
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#variable"
+        },
+        {
+          "include": "#substitution"
+        }
+      ]
+    },
+    "escape": {
+      "match": "\\\\.",
+      "name": "constant.character.escape.tcl"
+    },
+    "number": {
+      "match": "(?<![\\w.-])-?\\d+(\\.\\d+)?\\b",
+      "name": "constant.numeric.tcl"
+    }
+  }
+}

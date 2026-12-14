@@ -2,6 +2,15 @@
 
 ## 0.0.1 (unreleased)
 
+- M5 (in progress): Libero Tcl. Command table built at run time from the installed help (every
+  dialect) and Libero's `dump_tcl_support` on a throwaway project (project dialect), cached per
+  Libero version and family; Rebuild Tcl Command Table. Tcl language and grammar; completion of
+  commands, flags and fixed values; hover signatures; problems for unknown flags, values outside a
+  fixed set, missing required flags, and (with a `# libero-tcl:` pragma) unknown commands. Dialect
+  from the pragma or the commands used; Libero's generated scripts are skipped. Works in unsaved
+  files. Plain Tcl help in every Tcl file: core commands with signatures, subcommands, the file's
+  procs, and variables after `$`.
+
 - M4 (in progress): Libero language server with instantiation completion for the device family's
   macros (from the Synplify library in the Libero install) and the project's generated components,
   Verilog/SystemVerilog and VHDL; components re-read when regenerated; macro stub files. Depends on

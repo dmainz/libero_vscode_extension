@@ -29,6 +29,26 @@ function fakeInstall(): string {
     path.join(lib, "generic", "fake.vhd"),
     "package COMPONENTS is\nCOMPONENT CLKINT\n  port(A : in STD_LOGIC; Y : out STD_LOGIC);\nEND COMPONENT;\nend COMPONENTS;\n",
   );
+  // Hand-written help pages in the shape of the Tcl Command Reference (not copied from Microchip).
+  const help = path.join(root, "Libero_SoC", "Designer", "doc", "libero_help");
+  mkdirSync(help, { recursive: true });
+  const page = (file: string, title: string, body = "") =>
+    writeFileSync(
+      path.join(help, file),
+      `<html><head><title>${title}</title></head><body><main role="main"><h1>${title}</h1>${body}</main></body></html>`,
+    );
+  page("s3.html", "21.3 Project Manager Tcl Commands");
+  page("s6.html", "21.6 Command Tools");
+  page(
+    "c1.html",
+    "21.3.1 run_tool",
+    "<pre><code>run_tool -name {tool_name} [-script {path}]</code></pre>" +
+      "<table><thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead><tbody>" +
+      "<tr><td>name</td><td>string</td><td>Tool.</td></tr><tr><td>script</td><td>string</td><td>Path.</td></tr>" +
+      "</tbody></table>",
+  );
+  page("t1.html", "21.6.1 SYNTHESIZE");
+  page("t2.html", "21.6.2 PLACEROUTE");
   return root;
 }
 
@@ -173,6 +193,65 @@ suite("Libero jobs (fake Libero)", function () {
     // The package must ship the language server next to the extension.
     const ignore = readFileSync(path.join(own.extensionPath, ".vscodeignore"), "utf8");
     assert.match(ignore, /^!dist\/server\.js$/m);
+  });
+
+  test("reads the Tcl command table, completes run_tool -name and flags a misspelled flag", async () => {
+    await api.tcl.update();
+    let s = api.tcl.status;
+    assert.strictEqual(s.kind, "ready");
+    // Help-only at first, or the table cached by an earlier run of this test profile.
+    assert.strictEqual(s.kind === "ready" && s.schema.sources.help, true);
+    await api.tcl.rebuild(true);
+    s = api.tcl.status;
+    assert.strictEqual(s.kind, "ready", JSON.stringify(s));
+    assert.deepStrictEqual(s.kind === "ready" && s.schema.sources, { dump: true, help: true });
+
+    // A script outside the fixture (never written in place).
+    const dir = mkdtempSync(path.join(tmpdir(), "libero-tcl-"));
+    const file = path.join(dir, "build.tcl");
+    writeFileSync(file, "open_project -file {a.prjx}\nrun_tool -name {}\nrun_tool -nmae SYNTHESIZE\n");
+    const doc = await vscode.workspace.openTextDocument(file);
+    assert.strictEqual(doc.languageId, "tcl");
+    const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(1, 16),
+    );
+    const labels = list.items.map((i) => (typeof i.label === "string" ? i.label : i.label.label));
+    assert.ok(labels.includes("SYNTHESIZE") && labels.includes("PLACEROUTE"), labels.join(", "));
+
+    let diags: vscode.Diagnostic[] = [];
+    for (let i = 0; i < 50 && !diags.some((d) => d.message.includes("-nmae")); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      diags = vscode.languages.getDiagnostics(doc.uri);
+    }
+    const flagged = diags.find((d) => d.message.includes("-nmae"));
+    assert.ok(flagged, JSON.stringify(diags.map((d) => d.message)));
+    assert.match(flagged.message, /Did you mean -name\?/);
+    assert.strictEqual(flagged.range.start.line, 2);
+
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      "vscode.executeHoverProvider",
+      doc.uri,
+      new vscode.Position(1, 3),
+    );
+    const hoverText = hovers
+      .flatMap((h) => h.contents)
+      .map((c) => (typeof c === "string" ? c : c.value))
+      .join("\n");
+    assert.match(hoverText, /run_tool/);
+
+    // A new, unsaved script: commands are offered from the first word.
+    const fresh = await vscode.workspace.openTextDocument({ language: "tcl", content: "run" });
+    const freshList = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      fresh.uri,
+      new vscode.Position(0, 3),
+    );
+    const freshLabels = freshList.items.map((i) => (typeof i.label === "string" ? i.label : i.label.label));
+    assert.ok(freshLabels.includes("run_tool"), freshLabels.join(", "));
+    // Plain Tcl commands too.
+    assert.ok(freshLabels.includes("foreach"), freshLabels.join(", "));
   });
 
   test("builds the device database and shows it in the project view", async () => {

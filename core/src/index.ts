@@ -26,3 +26,7 @@ export * from "./hdl/templates";
 export * from "./hdl/library";
 export * from "./hdl/hdlIndex";
 export * from "./hdl/serverConfig";
+export * from "./tcl/schema";
+export * from "./tcl/supportDump";
+export * from "./tcl/helpCommands";
+export * from "./tcl/build";

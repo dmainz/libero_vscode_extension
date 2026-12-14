@@ -29,6 +29,14 @@ export const HDL_SELECTOR = [
   { scheme: "file", pattern: "**/*.{v,vh,sv,svh,vhd,vhdl}" },
 ];
 
+/** Tcl documents: the language id this extension contributes, and the file extension. */
+export const TCL_SELECTOR = [
+  { scheme: "file", language: "tcl" },
+  { scheme: "file", pattern: "**/*.tcl" },
+  // A new, unsaved script set to Tcl.
+  { scheme: "untitled", language: "tcl" },
+];
+
 const SLANG_EXTENSION = "hudson-river-trading.vscode-slang";
 /** How long after start-up to check that slang-server is running. */
 const SLANG_CHECK_DELAY_MS = 20_000;
@@ -107,7 +115,7 @@ export class HdlClient implements vscode.Disposable {
     if (!this.ready) {
       const serverModule = this.extension.asAbsolutePath(path.join("dist", "server.js"));
       const options: LanguageClientOptions = {
-        documentSelector: HDL_SELECTOR,
+        documentSelector: [...HDL_SELECTOR, ...TCL_SELECTOR],
         outputChannel: this.log,
       };
       this.client = new LanguageClient(
@@ -126,6 +134,18 @@ export class HdlClient implements vscode.Disposable {
       });
     }
     return this.ready;
+  }
+
+  /** Sends a notification once the language server is running (dropped if it never starts). */
+  async notify(method: string, params: unknown): Promise<void> {
+    try {
+      await this.start();
+      await this.client?.sendNotification(method, params);
+    } catch (e) {
+      this.log.warn(
+        `Not sent to the language server (${method}): ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
   }
 
   /**

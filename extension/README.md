@@ -48,6 +48,18 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
   it; if the server is still not running 20 seconds after start-up, the Libero extension says what
   is missing and offers the install.
 
+- **Libero Tcl** (M5): in `.tcl` files, completion of Libero commands, their flags and fixed values
+  (`run_tool -name {` offers the tool names), a hover with each command's flags, and problems for a
+  misspelled flag or value, with a suggestion. The commands come from your Libero install: its help
+  for every tool's dialect at once, then Libero's own command table, read in a few seconds from a
+  throwaway project and cached per Libero version and family (**Libero: Rebuild Tcl Command
+  Table**). A file's dialect is set by a first-line comment, `# libero-tcl: project`, `flashpro`,
+  `smarttime`, `smartpower`, `smartdebug`, `derive` or `plain`; without one, it is taken from the
+  commands the file uses; a new script gets the project commands until then. Unknown commands are
+  reported only with the comment. The scripts Libero writes into the project's own folders are not
+  checked. Every Tcl file, generated or not, gets plain Tcl help: core commands and their
+  subcommands, the file's own procs, and its variables after `$`.
+
 ## Settings
 
 | Setting                                   | Meaning                                                                                    |
