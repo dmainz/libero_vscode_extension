@@ -36,7 +36,6 @@ const LAST_KEY = "libero.device.lastKey";
 export class DeviceService implements vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<DeviceStatus>();
   readonly onDidChange = this.emitter.event;
-  private readonly diagnostics = vscode.languages.createDiagnosticCollection("libero-device");
   private readonly cache: DeviceCache;
   private readonly sub: vscode.Disposable;
   private readonly saveSub: vscode.Disposable;
@@ -199,10 +198,12 @@ export class DeviceService implements vscode.Disposable {
     }
   }
 
-  /** Publishes fit problems for the project's PDC files; returns them. */
+  /**
+   * Fit problems in the project's PDC files, for the device-change warning. The language server
+   * publishes them (with the other M6 checks) as the files' problems.
+   */
   async checkConstraints(db: DeviceDatabase): Promise<FitIssue[]> {
     const project = this.service.state.project;
-    this.diagnostics.clear();
     if (!project) {
       return [];
     }
@@ -219,20 +220,6 @@ export class DeviceService implements vscode.Disposable {
       }
       const issues = checkIoConstraints(f.path, text, db);
       all.push(...issues);
-      if (issues.length > 0) {
-        this.diagnostics.set(
-          vscode.Uri.file(f.path),
-          issues.map((i) => {
-            const d = new vscode.Diagnostic(
-              new vscode.Range(i.line - 1, 0, i.line - 1, Number.MAX_SAFE_INTEGER),
-              i.message,
-              vscode.DiagnosticSeverity.Error,
-            );
-            d.source = "Libero device";
-            return d;
-          }),
-        );
-      }
     }
     return all;
   }
@@ -265,6 +252,5 @@ export class DeviceService implements vscode.Disposable {
     this.sub.dispose();
     this.saveSub.dispose();
     this.emitter.dispose();
-    this.diagnostics.dispose();
   }
 }

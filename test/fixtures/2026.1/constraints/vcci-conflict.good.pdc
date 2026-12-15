@@ -1,0 +1,4 @@
+# Fixture in the style of the owner's user.pdc (project0); pins are made up.
+set_iobank -bank_name Bank1 -vcci 2.50 -fixed true
+set_io -port_name port1 -pin_name P3 -io_std LVDS25 -fixed true -DIRECTION INPUT
+set_io -port_name port2 -pin_name P5 -io_std LVCMOS25 -fixed true -DIRECTION INPUT

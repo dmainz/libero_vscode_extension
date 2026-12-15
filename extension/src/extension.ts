@@ -7,6 +7,7 @@ import { ProjectService } from "./projectService";
 import { ProjectTreeProvider } from "./projectTree";
 import { LiberoTaskProvider, TASK_TYPE } from "./tasks";
 import { TclSchemaService } from "./tclSchemaService";
+import { ConstraintService } from "./constraintService";
 
 export interface LiberoApi {
   readonly service: ProjectService;
@@ -15,6 +16,7 @@ export interface LiberoApi {
   readonly devices: DeviceService;
   readonly hdl: HdlClient;
   readonly tcl: TclSchemaService;
+  readonly constraints: ConstraintService;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<LiberoApi> {
@@ -102,7 +104,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
   void devices.update();
   hdl.start().catch((e: unknown) => log.error(`Libero language server did not start: ${String(e)}`));
   void tcl.update();
-  return { service, tree, jobs, devices, hdl, tcl };
+  const constraints = new ConstraintService(service, devices, hdl);
+  context.subscriptions.push(constraints);
+  void constraints.update();
+  return { service, tree, jobs, devices, hdl, tcl, constraints };
 }
 
 export function deactivate() {}

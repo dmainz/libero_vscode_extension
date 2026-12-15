@@ -26,7 +26,9 @@
   "activationEvents": [
     "workspaceContains:**/*.prjx",
     "onCommand:workbench.action.tasks.runTask",
-    "onLanguage:tcl"
+    "onLanguage:tcl",
+    "onLanguage:pdc",
+    "onLanguage:sdc"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -552,6 +554,28 @@
           ".tcl"
         ],
         "configuration": "./tcl-language-configuration.json"
+      },
+      {
+        "id": "pdc",
+        "aliases": [
+          "Libero PDC",
+          "pdc"
+        ],
+        "extensions": [
+          ".pdc"
+        ],
+        "configuration": "./tcl-language-configuration.json"
+      },
+      {
+        "id": "sdc",
+        "aliases": [
+          "SDC",
+          "sdc"
+        ],
+        "extensions": [
+          ".sdc"
+        ],
+        "configuration": "./tcl-language-configuration.json"
       }
     ],
     "grammars": [
@@ -559,6 +583,16 @@
         "language": "tcl",
         "scopeName": "source.tcl",
         "path": "./syntaxes/tcl.tmLanguage.json"
+      },
+      {
+        "language": "pdc",
+        "scopeName": "source.pdc",
+        "path": "./syntaxes/pdc.tmLanguage.json"
+      },
+      {
+        "language": "sdc",
+        "scopeName": "source.sdc",
+        "path": "./syntaxes/sdc.tmLanguage.json"
       }
     ]
   },

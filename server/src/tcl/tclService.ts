@@ -15,7 +15,7 @@ import {
   type TclFlag,
   type TclSchema,
 } from "@libero/core";
-import { allCommands, literalValue, tokenize, type TclCommandNode, type TclWord } from "./tokenizer";
+import { allCommands, literalValue, tokenize, type TclCommandNode, type TclWord } from "@libero/core";
 
 /** Tcl 8.6 built-in commands: valid in every dialect, never reported as unknown. */
 export const TCL_BUILTINS: ReadonlySet<string> = new Set(
@@ -37,9 +37,11 @@ export const DIALECT_LABEL: Record<TclDialect, string> = {
   smartpower: "SmartPower",
   smartdebug: "SmartDebug",
   derive: "Derive Constraints",
+  pdc: "PDC",
+  sdc: "SDC",
 };
 
-export type DialectSource = "pragma" | "inferred";
+export type DialectSource = "pragma" | "inferred" | "extension";
 
 export interface FileDialect {
   dialect: TclDialect | undefined;
@@ -207,6 +209,8 @@ export interface CheckOptions {
   authoritative: boolean;
   /** Report commands the dialect does not have (only with a pragma). */
   unknownCommands: boolean;
+  /** Match flags in any case (PDC: the help writes both -io_std and -IN_DELAY). */
+  ignoreFlagCase?: boolean;
 }
 
 /** Diagnostics for one document in a known dialect. */
@@ -263,7 +267,9 @@ export function checkTcl(
         continue;
       }
       const flagName = literalValue(w)!.slice(1);
-      const flag = cmd.flags.find((f) => f.name === flagName);
+      const flag = opts.ignoreFlagCase
+        ? cmd.flags.find((f) => f.name.toLowerCase() === flagName.toLowerCase())
+        : cmd.flags.find((f) => f.name === flagName);
       if (!flag) {
         if (cmd.flags.length === 0 && !opts.authoritative) {
           continue;

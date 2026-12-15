@@ -66,6 +66,17 @@ export class HdlIndex {
     return modules;
   }
 
+  /** The module or entity called `name` in `files` (case-insensitive), e.g. the root module. */
+  async moduleNamed(name: string, files: readonly string[]): Promise<HdlModule | undefined> {
+    for (const f of files) {
+      const m = (await this.read(f)).find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (m) {
+        return m;
+      }
+    }
+    return undefined;
+  }
+
   /** The family's macros as declared for `language` (falls back to the other language's file). */
   async macros(language: HdlLanguage): Promise<HdlModule[]> {
     const { verilog, vhdl } = this.context.macroFiles;

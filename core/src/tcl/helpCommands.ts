@@ -13,6 +13,12 @@ import type { DialectCommands, TclCommand, TclDialect, TclFlag } from "./schema"
  *    syntax `<pre>` and an Arguments table whose first column is the parameter, and whose last
  *    column lists enumerated values as `<li>` items (`SYNTHESIZE`, or `TRUE - creates a backup`);
  *  - a "Command Tools" section with a page per `run_tool -name` tool (`PLACEROUTE`).
+ *  - PDC commands in chapter 10 (docs/spikes/M6-constraints.md): section "PDC Commands for
+ *    PolarFire", whose own pages are titled "<n>.<m> Introduction", so the section name is read
+ *    from the navigation link (`<ph>10.1</ph> PDC Commands for PolarFire`). I/O commands have a
+ *    page each; floorplanning and netlist-attribute commands share a page, one heading each
+ *    (`10.1.5.1 assign_region`). The section's examples use flags the syntax blocks leave out
+ *    (`-DIRECTION`, which Libero writes into its own PDC files); those are added as optional.
  * Section numbers change between releases, so sections are recognised by title.
  */
 
@@ -31,6 +37,8 @@ export function sectionDialect(title: string): TclDialect | "tools" | null {
     [/^FlashPro Express Tcl/i, "flashpro"],
     [/^SmartDebug Tcl/i, "smartdebug"],
     [/^Derive Constraints Tcl/i, "derive"],
+    // PolarFire and PolarFire SoC; the SmartFusion2/IGLOO2 section is not read (family unverified).
+    [/^PDC Commands for PolarFire$/i, "pdc"],
   ];
   return rules.find(([re]) => re.test(title))?.[1] ?? null;
 }
@@ -58,6 +66,18 @@ export function itemValues(item: string): string[] {
   const head = item.split(/\s+[-–—:]\s+|\s*[—–]\s*|\s+\(/)[0]!.trim();
   const parts = head.split("|").map((p) => p.trim());
   return parts.every((p) => VALUE.test(p)) ? parts : [];
+}
+
+/** Values a syntax block lists in angle brackets: `-type <inclusive|exclusive|empty>`. */
+function syntaxValues(syntax: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const m of syntax.matchAll(/-([A-Za-z_]\w*)\s+<([^<>]+)>/g)) {
+    const parts = m[2]!.split("|").map((p) => p.trim());
+    if (parts.length > 1 && parts.every((p) => VALUE.test(p))) {
+      out.set(m[1]!, parts);
+    }
+  }
+  return out;
 }
 
 /** Flags in a syntax block, with whether each sits inside square brackets (optional). */
@@ -124,6 +144,7 @@ export function parseCommandPage(name: string, html: string): TclCommand | undef
   }
   const syntax = text(pre[1]!);
   const inSyntax = syntaxFlags(syntax);
+  const listed = syntaxValues(syntax);
   const rows = argumentRows(main);
   const flags: TclFlag[] = [];
   const positional: string[] = [];
@@ -137,6 +158,8 @@ export function parseCommandPage(name: string, html: string): TclCommand | undef
       f.values = row.values;
     } else if (row && /^bool/i.test(row.type)) {
       f.values = ["TRUE", "FALSE"];
+    } else if (listed.has(flag)) {
+      f.values = listed.get(flag);
     }
     flags.push(f);
   }
@@ -154,41 +177,130 @@ export interface HelpCommands {
   tools: string[];
 }
 
-/** Sorts help pages into dialects by their section titles. Pages are (title, html) pairs. */
-export function readCommandPages(pages: ReadonlyArray<{ title: string; html: string }>): HelpCommands {
-  const sectionTitle = /^(\d+)\.(\d+) (.+)$/;
-  const commandTitle = /^(\d+)\.(\d+)(?:\.\d+)+ ([A-Za-z_][\w:]*)\*?$/;
-  // The chapter is the one holding the Project Manager section.
+/** Section number → title, from page titles ("21.8 SmartTime Tcl Commands") and navigation links. */
+function sectionTitles(pages: ReadonlyArray<{ title: string; html: string }>): Map<string, string> {
   const sections = new Map<string, string>();
+  const nav = /<ph\b[^>]*>\s*(\d+\.\d+)\s*<\/ph>\s*([^<]+?)\s*<\/a>/g;
   for (const p of pages) {
-    const m = sectionTitle.exec(p.title);
-    if (m) {
-      sections.set(`${m[1]}.${m[2]}`, m[3]!);
+    for (const m of p.html.matchAll(nav)) {
+      if (!sections.has(m[1]!)) {
+        sections.set(m[1]!, text(m[2]!));
+      }
     }
   }
-  const out: HelpCommands = { dialects: {}, tools: [] };
+  // A page's own title wins over a navigation link.
   for (const p of pages) {
-    const m = commandTitle.exec(p.title);
-    if (!m) {
+    const m = /^(\d+\.\d+) (.+)$/.exec(p.title);
+    if (m && !/^Introduction$/i.test(m[2]!)) {
+      sections.set(m[1]!, m[2]!);
+    }
+  }
+  return sections;
+}
+
+/** Commands under their own headings on a shared page (`10.1.5.1 assign_region`). */
+export function splitCommandHeadings(
+  html: string,
+  pageNumber: string,
+): Array<{ name: string; html: string }> {
+  const start = html.search(/<main[\s>]/i);
+  const main = start >= 0 ? html.slice(start) : html;
+  const marks: Array<{ name: string; at: number }> = [];
+  for (const h of main.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)) {
+    // Command names are lower case; other headings ("Examples") are not commands.
+    const m = /^(\d+(?:\.\d+)+) ([a-z_][\w:]*)\*?$/.exec(text(h[2]!));
+    if (m && m[1]!.startsWith(`${pageNumber}.`)) {
+      marks.push({ name: m[2]!, at: h.index });
+    }
+  }
+  return marks.map((k, i) => ({ name: k.name, html: main.slice(k.at, marks[i + 1]?.at ?? main.length) }));
+}
+
+/** `-FLAG` words used with `name` in example code blocks (continuation lines joined). */
+export function exampleFlags(html: string, name: string): string[] {
+  const out = new Set<string>();
+  for (const pre of html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gi)) {
+    const code = pre[1]!
+      .replace(/<[^>]+>/g, "")
+      .replace(/&(#\d+|\w+);/g, (m, e: string) =>
+        e.startsWith("#") ? String.fromCharCode(Number(e.slice(1))) : (ENTITIES[e] ?? m),
+      )
+      .replace(/\\[ \t]*\r?\n/g, " ");
+    for (const line of code.split(/\r?\n|;/)) {
+      const words = line.trim().split(/\s+/);
+      if (words[0] !== name) {
+        continue;
+      }
+      for (const w of words.slice(1)) {
+        // A trailing underscore is a typo in an example (`-OUT_REG_`), not a flag.
+        const m = /^-([A-Za-z_]\w*[A-Za-z0-9])$/.exec(w);
+        if (m) {
+          out.add(m[1]!);
+        }
+      }
+    }
+  }
+  return [...out];
+}
+
+/** Sorts help pages into dialects by their section titles. Pages are (title, html) pairs. */
+export function readCommandPages(pages: ReadonlyArray<{ title: string; html: string }>): HelpCommands {
+  const commandTitle = /^(\d+)\.(\d+)(?:\.\d+)+ ([A-Za-z_][\w:]*)\*?$/;
+  const sections = sectionTitles(pages);
+  const out: HelpCommands = { dialects: {}, tools: [] };
+  const add = (dialect: TclDialect, cmd: TclCommand) => {
+    const d = (out.dialects[dialect] ??= {});
+    // A command on two pages of one dialect (SmartPower lists one twice) keeps the richer one.
+    if (!d[cmd.name] || d[cmd.name]!.flags.length < cmd.flags.length) {
+      d[cmd.name] = cmd;
+    }
+  };
+  const pdcPages: string[] = [];
+  for (const p of pages) {
+    const section = /^(\d+)\.(\d+)/.exec(p.title);
+    if (!section) {
       continue;
     }
-    const dialect = sectionDialect(sections.get(`${m[1]}.${m[2]}`) ?? "");
+    const dialect = sectionDialect(sections.get(`${section[1]}.${section[2]}`) ?? "");
     if (!dialect) {
       continue;
     }
-    const name = m[3]!;
+    if (dialect === "pdc") {
+      pdcPages.push(p.html);
+    }
+    const m = commandTitle.exec(p.title);
     if (dialect === "tools") {
-      out.tools.push(name);
+      if (m) {
+        out.tools.push(m[3]!);
+      }
       continue;
     }
-    const cmd = parseCommandPage(name, p.html);
-    if (!cmd) {
+    if (m) {
+      const cmd = parseCommandPage(m[3]!, p.html);
+      if (cmd) {
+        add(dialect, cmd);
+      }
       continue;
     }
-    const d = (out.dialects[dialect] ??= {});
-    // A command on two pages of one dialect (SmartPower lists one twice) keeps the richer one.
-    if (!d[name] || d[name].flags.length < cmd.flags.length) {
-      d[name] = cmd;
+    // A page holding several commands under their own headings.
+    const number = /^(\d+(?:\.\d+)+)/.exec(p.title)![1]!;
+    for (const chunk of splitCommandHeadings(p.html, number)) {
+      const cmd = parseCommandPage(chunk.name, chunk.html);
+      if (cmd) {
+        add(dialect, cmd);
+      }
+    }
+  }
+  // PDC examples use flags the syntax blocks leave out; Libero writes them too.
+  for (const cmd of Object.values(out.dialects.pdc ?? {})) {
+    const known = new Set(cmd.flags.map((f) => f.name.toLowerCase()));
+    for (const html of pdcPages) {
+      for (const flag of exampleFlags(html, cmd.name)) {
+        if (!known.has(flag.toLowerCase())) {
+          known.add(flag.toLowerCase());
+          cmd.flags.push({ name: flag, required: false, repeat: "once", takesValue: true });
+        }
+      }
     }
   }
   out.tools.sort();

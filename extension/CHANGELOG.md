@@ -2,6 +2,14 @@
 
 ## 0.0.1 (unreleased)
 
+- M6 (in progress): PDC and SDC. `pdc` and `sdc` languages (Tcl grammar). PDC commands read at
+  run time from the help's PolarFire PDC chapter (shared pages split by heading; flags from its
+  examples, such as -DIRECTION); SDC uses SmartTime's commands. Completion of ports, free pins,
+  I/O standards by bank type, pin polarity and (for outputs) bank voltage, banks and voltages, get_ports and get_clocks;
+  pin hover. Problems across the project's PDC files: duplicate pin, pin not in package, VCCI
+  conflict between outputs in a bank, differential standard without its pair partner, clock on a non-clock pin.
+  The language server now publishes the device fit problems M3 published from the extension.
+
 - M5 (in progress): Libero Tcl. Command table built at run time from the installed help (every
   dialect) and Libero's `dump_tcl_support` on a throwaway project (project dialect), cached per
   Libero version and family; Rebuild Tcl Command Table. Tcl language and grammar; completion of

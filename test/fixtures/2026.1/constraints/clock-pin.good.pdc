@@ -1,0 +1,2 @@
+# Fixture in the style of the owner's user.pdc (project0); pins are made up.
+set_io -port_name clk -pin_name P1 -fixed true -DIRECTION INPUT

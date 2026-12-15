@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { DiagnosticSeverity } from "vscode-languageserver";
 import type { TclSchema } from "@libero/core";
-import { allCommands, literalValue, tokenize } from "../src/tcl/tokenizer";
+import { allCommands, literalValue, tokenize } from "@libero/core";
 import {
   checkTcl,
   detectDialect,

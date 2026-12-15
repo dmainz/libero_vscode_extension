@@ -1,0 +1,4 @@
+# Fixture in the style of the owner's user.pdc (project0); pins are made up.
+# No -DIRECTION: port3 and port4 are outputs of the root module (test passes the directions).
+set_io -port_name port3 -pin_name P3 -io_std LVCMOS33 -fixed true
+set_io -port_name port4 -pin_name P5 -io_std LVCMOS18 -fixed true

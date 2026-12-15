@@ -60,6 +60,17 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
   checked. Every Tcl file, generated or not, gets plain Tcl help: core commands and their
   subcommands, the file's own procs, and its variables after `$`.
 
+- **PDC and SDC** (M6): `.pdc` and `.sdc` files get the Libero commands' flags from your installed
+  help (PDC from its PolarFire PDC chapter, SDC from SmartTime). In PDC, `set_io -port_name` offers
+  the root module's unassigned ports, `-pin_name` the user I/O pins no PDC file uses yet (hover shows
+  a pin's function, bank, pair and clock roles), and `-io_std` the standards the pin's bank allows (at
+  the bank's voltage for outputs); `set_iobank` offers banks and voltages. In SDC, `get_ports` offers the ports and
+  `get_clocks` the clocks. Problems, checked across the project's PDC files: a pin used twice, a pin
+  the package does not have, outputs in one bank that need different bank voltages (inputs
+  may differ), a
+  differential standard without its pair partner, and a clock (from `create_clock` in the SDC files)
+  on a pin that is not a clock input. Needs the device database (M3).
+
 ## Settings
 
 | Setting                                   | Meaning                                                                                    |
