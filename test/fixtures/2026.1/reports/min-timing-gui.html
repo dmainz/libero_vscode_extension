@@ -1,0 +1,776 @@
+<html>
+    <body>
+        <h1 align="center">Timing Multi Corner Report Min Delay Analysis
+</h1>
+        <p>Date: Wed Dec  2 20:54:20 2026
+</p>
+        <table cellpadding="4">
+            <tr/>
+            <tr>
+                <td>Design</td>
+                <td>top</td>
+            </tr>
+            <tr>
+                <td>Family</td>
+                <td>PolarFireSoC</td>
+            </tr>
+            <tr>
+                <td>Die</td>
+                <td>MPFS250T</td>
+            </tr>
+            <tr>
+                <td>Package</td>
+                <td>FCG1152</td>
+            </tr>
+            <tr>
+                <td>Temperature Range</td>
+                <td>0 - 100 C</td>
+            </tr>
+            <tr>
+                <td>Voltage Range</td>
+                <td>1.0185 - 1.0815 V</td>
+            </tr>
+            <tr>
+                <td>Speed Grade</td>
+                <td>-1</td>
+            </tr>
+            <tr>
+                <td>Design State</td>
+                <td>Post-Layout</td>
+            </tr>
+            <tr>
+                <td>Data source</td>
+                <td>Production</td>
+            </tr>
+            <tr>
+                <td>Multi Corner Report Operating Conditions</td>
+                <td>slow_lv_lt,fast_hv_lt,slow_lv_ht</td>
+            </tr>
+        </table>
+        <p/>
+        <h2>Summary</h2>
+        <table cellpadding="4">
+            <tr>
+                <th>Clock Domain</th>
+                <th>Required Period (ns)</th>
+                <th>Required Frequency (MHz)</th>
+                <th>Worst Slack (ns)</th>
+                <th>Operating Conditions</th>
+            </tr>
+            <tr>
+                <td>sysclk</td>
+                <td>10.000</td>
+                <td>100.000</td>
+                <td>0.200</td>
+                <td>fast_hv_lt</td>
+            </tr>
+        </table>
+        <p/>
+        <table cellpadding="4">
+            <tr>
+                <th/>
+                <th>Worst Slack (ns)</th>
+                <th>Operating Conditions</th>
+            </tr>
+            <tr>
+                <td>Input to Output</td>
+                <td/>
+                <td/>
+            </tr>
+        </table>
+        <h2>Clock Domain sysclk</h2>
+        <p/>
+        <h3>SET Register to Register</h3>
+        <table cellpadding="4">
+            <tr>
+                <th/>
+                <th>From</th>
+                <th>To</th>
+                <th>Delay (ns)</th>
+                <th>Slack (ns)</th>
+                <th>Arrival (ns)</th>
+                <th>Required (ns)</th>
+                <th>Hold (ns)</th>
+                <th>Operating Conditions</th>
+            </tr>
+            <tr>
+                <td>Path 1</td>
+                <td>port_q[0]:CLK</td>
+                <td>port_q[3]:D</td>
+                <td>0.270</td>
+                <td>0.200</td>
+                <td>2.416</td>
+                <td>2.216</td>
+                <td>0.065</td>
+                <td>fast_hv_lt</td>
+            </tr>
+            <tr>
+                <td>Path 2</td>
+                <td>port_q[2]:CLK</td>
+                <td>port_q[3]:D</td>
+                <td>0.372</td>
+                <td>0.302</td>
+                <td>2.518</td>
+                <td>2.216</td>
+                <td>0.065</td>
+                <td>fast_hv_lt</td>
+            </tr>
+        </table>
+        <p/>
+        <h4>Expanded Path 1</h4>
+        <table cellpadding="4">
+            <tr>
+                <th>Pin Name</th>
+                <th>Type</th>
+                <th>Net Name</th>
+                <th>Cell Name</th>
+                <th>Op</th>
+                <th>Delay (ns)</th>
+                <th>Total (ns)</th>
+                <th>Fanout</th>
+                <th>Edge</th>
+            </tr>
+            <tr>
+                <td>From: port_q[0]:CLK</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>To: port_q[3]:D</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>data arrival time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>2.416</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>data required time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td>-</td>
+                <td/>
+                <td>2.216</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>slack</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>0.200</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+            <tr>
+                <td>Data arrival time calculation</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>sysclk</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>clk</td>
+                <td>Clock source</td>
+                <td/>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_ibuf/U_IOPAD:PAD</td>
+                <td>net</td>
+                <td>clk</td>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_ibuf/U_IOPAD:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:IOPAD_IN</td>
+                <td>+</td>
+                <td>0.833</td>
+                <td>0.833</td>
+                <td>1</td>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ/U0_IOBA:A</td>
+                <td>net</td>
+                <td>clk_ibuf/YIN</td>
+                <td/>
+                <td>+</td>
+                <td>0.262</td>
+                <td>1.095</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ/U0_IOBA:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:ICB_CLKINT</td>
+                <td>+</td>
+                <td>0.081</td>
+                <td>1.176</td>
+                <td>1</td>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ:A</td>
+                <td>net</td>
+                <td>clk_ibuf_Z</td>
+                <td/>
+                <td>+</td>
+                <td>0.269</td>
+                <td>1.445</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:GB</td>
+                <td>+</td>
+                <td>0.099</td>
+                <td>1.544</td>
+                <td>1</td>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>data arrival time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>2.416</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+            <tr>
+                <td>Data required time calculation</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>clk</td>
+                <td>Clock source</td>
+                <td/>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_ibuf/U_IOPAD:PAD</td>
+                <td>net</td>
+                <td>clk</td>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr/>
+        </table>
+        <h3>SET External Hold</h3>
+        <table cellpadding="4">
+            <tr>
+                <th/>
+                <th>From</th>
+                <th>To</th>
+                <th>Delay (ns)</th>
+                <th>Slack (ns)</th>
+                <th>Arrival (ns)</th>
+                <th>Required (ns)</th>
+                <th>Hold (ns)</th>
+                <th>External Hold (ns)</th>
+                <th>Operating Conditions</th>
+            </tr>
+            <tr>
+                <td>Path 1</td>
+                <td>port1</td>
+                <td>port_q[0]:D</td>
+                <td>1.762</td>
+                <td/>
+                <td>1.762</td>
+                <td/>
+                <td>0.120</td>
+                <td>1.836</td>
+                <td>slow_lv_ht</td>
+            </tr>
+            <tr>
+                <td>Path 2</td>
+                <td>port2</td>
+                <td>port_q[1]:D</td>
+                <td>1.802</td>
+                <td/>
+                <td>1.802</td>
+                <td/>
+                <td>0.120</td>
+                <td>1.796</td>
+                <td>slow_lv_ht</td>
+            </tr>
+        </table>
+        <p/>
+        <h4>Expanded Path 1</h4>
+        <table cellpadding="4">
+            <tr>
+                <th>Pin Name</th>
+                <th>Type</th>
+                <th>Net Name</th>
+                <th>Cell Name</th>
+                <th>Op</th>
+                <th>Delay (ns)</th>
+                <th>Total (ns)</th>
+                <th>Fanout</th>
+                <th>Edge</th>
+            </tr>
+            <tr>
+                <td>From: port1</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>To: port_q[0]:D</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>data arrival time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>1.762</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>data required time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td>-</td>
+                <td/>
+                <td>N/C</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>slack</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>N/C</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+            <tr>
+                <td>Data arrival time calculation</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>port1</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>f</td>
+            </tr>
+            <tr>
+                <td>port1_ibuf/U_IOPAD:PAD</td>
+                <td>net</td>
+                <td>port1</td>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>f</td>
+            </tr>
+            <tr>
+                <td>port1_ibuf/U_IOPAD:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:IOPAD_IN</td>
+                <td>+</td>
+                <td>1.109</td>
+                <td>1.109</td>
+                <td>1</td>
+                <td>f</td>
+            </tr>
+            <tr>
+                <td>port1_ibuf/U_IOIN:YIN</td>
+                <td>net</td>
+                <td>port1_ibuf/YIN</td>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>1.109</td>
+                <td/>
+                <td>f</td>
+            </tr>
+            <tr>
+                <td>port1_ibuf/U_IOIN:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:IOIN_IB_E</td>
+                <td>+</td>
+                <td>0.305</td>
+                <td>1.414</td>
+                <td>1</td>
+                <td>f</td>
+            </tr>
+            <tr>
+                <td>port_q[0]:D</td>
+                <td>net</td>
+                <td>port1_c</td>
+                <td/>
+                <td>+</td>
+                <td>0.348</td>
+                <td>1.762</td>
+                <td/>
+                <td>f</td>
+            </tr>
+            <tr>
+                <td>data arrival time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>1.762</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+            <tr>
+                <td>Data required time calculation</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+        </table>
+        <h3>SET Clock to Output</h3>
+        <table cellpadding="4">
+            <tr>
+                <th/>
+                <th>From</th>
+                <th>To</th>
+                <th>Delay (ns)</th>
+                <th>Slack (ns)</th>
+                <th>Arrival (ns)</th>
+                <th>Required (ns)</th>
+                <th>Clock to Out (ns)</th>
+                <th>Operating Conditions</th>
+            </tr>
+            <tr>
+                <td>Path 1</td>
+                <td>port_q[3]:CLK</td>
+                <td>port4</td>
+                <td>2.397</td>
+                <td/>
+                <td>4.543</td>
+                <td/>
+                <td>4.543</td>
+                <td>fast_hv_lt</td>
+            </tr>
+        </table>
+        <p/>
+        <h4>Expanded Path 1</h4>
+        <table cellpadding="4">
+            <tr>
+                <th>Pin Name</th>
+                <th>Type</th>
+                <th>Net Name</th>
+                <th>Cell Name</th>
+                <th>Op</th>
+                <th>Delay (ns)</th>
+                <th>Total (ns)</th>
+                <th>Fanout</th>
+                <th>Edge</th>
+            </tr>
+            <tr>
+                <td>From: port_q[3]:CLK</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>To: port4</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>data arrival time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>4.543</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>data required time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td>-</td>
+                <td/>
+                <td>N/C</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>slack</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>N/C</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+            <tr>
+                <td>Data arrival time calculation</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>sysclk</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr>
+                <td>clk</td>
+                <td>Clock source</td>
+                <td/>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_ibuf/U_IOPAD:PAD</td>
+                <td>net</td>
+                <td>clk</td>
+                <td/>
+                <td>+</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_ibuf/U_IOPAD:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:IOPAD_IN</td>
+                <td>+</td>
+                <td>0.833</td>
+                <td>0.833</td>
+                <td>1</td>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ/U0_IOBA:A</td>
+                <td>net</td>
+                <td>clk_ibuf/YIN</td>
+                <td/>
+                <td>+</td>
+                <td>0.262</td>
+                <td>1.095</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ/U0_IOBA:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:ICB_CLKINT</td>
+                <td>+</td>
+                <td>0.081</td>
+                <td>1.176</td>
+                <td>1</td>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ:A</td>
+                <td>net</td>
+                <td>clk_ibuf_Z</td>
+                <td/>
+                <td>+</td>
+                <td>0.269</td>
+                <td>1.445</td>
+                <td/>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>clk_cZ:Y</td>
+                <td>cell</td>
+                <td/>
+                <td>ADLIB:GB</td>
+                <td>+</td>
+                <td>0.099</td>
+                <td>1.544</td>
+                <td>1</td>
+                <td>r</td>
+            </tr>
+            <tr>
+                <td>data arrival time</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td>4.543</td>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+            <tr>
+                <td>Data required time calculation</td>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+                <td/>
+            </tr>
+            <tr/>
+        </table>
+        <h3>SET Register to Asynchronous</h3>
+        <p>No Path</p>
+        <h3>SET External Removal</h3>
+        <p>No Path</p>
+        <h3>SET Asynchronous to Register</h3>
+        <p>No Path</p>
+        <h2>Path Set Pin to Pin</h2>
+        <h3>SET Input to Output</h3>
+        <p>No Path</p>
+        <h2>Path Set User Sets</h2>
+    </body>
+</html>

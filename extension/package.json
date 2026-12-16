@@ -113,6 +113,10 @@
         {
           "id": "libero.project",
           "name": "Libero Project"
+        },
+        {
+          "id": "libero.reports",
+          "name": "Reports"
         }
       ]
     },
@@ -121,6 +125,11 @@
         "view": "libero.project",
         "contents": "No Libero project (.prjx) found in this workspace.\n[Refresh](command:libero.refreshProject)",
         "when": "!libero.hasProject"
+      },
+      {
+        "view": "libero.reports",
+        "contents": "No build reports yet. Build the project to see utilization and timing here.\n[Show Build Summary](command:libero.showBuildSummary)",
+        "when": "!libero.hasReports"
       }
     ],
     "commands": [
@@ -269,6 +278,29 @@
         "command": "libero.rebuildTclSchema",
         "title": "Rebuild Tcl Command Table",
         "category": "Libero"
+      },
+      {
+        "command": "libero.showBuildSummary",
+        "title": "Show Build Summary",
+        "category": "Libero",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "libero.refreshReports",
+        "title": "Reload Reports",
+        "category": "Libero",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "libero.openReport",
+        "title": "Open Report File",
+        "category": "Libero",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "libero.goToTimingPin",
+        "title": "Go to Timing Pin Source",
+        "category": "Libero"
       }
     ],
     "menus": {
@@ -372,6 +404,16 @@
           "command": "libero.rebuildDeviceDatabase",
           "when": "view == libero.project && libero.hasProject && !libero.jobRunning",
           "group": "3_libero@3"
+        },
+        {
+          "command": "libero.showBuildSummary",
+          "when": "view == libero.reports",
+          "group": "navigation@1"
+        },
+        {
+          "command": "libero.refreshReports",
+          "when": "view == libero.reports",
+          "group": "navigation@2"
         }
       ],
       "commandPalette": [
@@ -442,6 +484,22 @@
         {
           "command": "libero.openInLibero",
           "when": "libero.hasProject && !libero.jobRunning"
+        },
+        {
+          "command": "libero.showBuildSummary",
+          "when": "libero.hasProject"
+        },
+        {
+          "command": "libero.refreshReports",
+          "when": "libero.hasProject"
+        },
+        {
+          "command": "libero.openReport",
+          "when": "false"
+        },
+        {
+          "command": "libero.goToTimingPin",
+          "when": "false"
         }
       ],
       "view/item/context": [
@@ -459,6 +517,11 @@
           "command": "libero.removeFile",
           "when": "view == libero.project && viewItem =~ /^file\\.(hdl|stimulus|constraint)$/ && !libero.jobRunning",
           "group": "1_libero@3"
+        },
+        {
+          "command": "libero.openReport",
+          "when": "view == libero.reports && viewItem == liberoReport",
+          "group": "inline"
         }
       ],
       "explorer/context": [

@@ -35,3 +35,8 @@ export * from "./constraints/pdc";
 export * from "./constraints/context";
 export * from "./netlist/verilogNetlist";
 export * from "./constraints/sdc";
+export * from "./reports/reportDoc";
+export * from "./reports/timing";
+export * from "./reports/utilization";
+export * from "./reports/buildReports";
+export * from "./reports/pathSource";
