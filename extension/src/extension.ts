@@ -8,6 +8,7 @@ import { ProjectTreeProvider } from "./projectTree";
 import { LiberoTaskProvider, TASK_TYPE } from "./tasks";
 import { TclSchemaService } from "./tclSchemaService";
 import { ConstraintService } from "./constraintService";
+import { BuildSummaryPanel, ReportService, ReportStatus, ReportTreeProvider } from "./reportService";
 
 export interface LiberoApi {
   readonly service: ProjectService;
@@ -17,6 +18,9 @@ export interface LiberoApi {
   readonly hdl: HdlClient;
   readonly tcl: TclSchemaService;
   readonly constraints: ConstraintService;
+  readonly reports: ReportService;
+  readonly reportTree: ReportTreeProvider;
+  readonly summary: BuildSummaryPanel;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<LiberoApi> {
@@ -50,6 +54,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
       vscode.workspace.getConfiguration("libero").get<boolean>("deviceDatabase.autoBuild", true),
   );
   jobs.onDidChangeRunning((r) => void vscode.commands.executeCommand("setContext", "libero.jobRunning", r));
+  const reports = new ReportService(service, jobs);
+  const reportTree = new ReportTreeProvider(reports);
+  const summary = new BuildSummaryPanel(reports);
 
   context.subscriptions.push(
     log,
@@ -59,6 +66,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
     devices,
     hdl,
     tcl,
+    reports,
+    reportTree,
+    summary,
+    new ReportStatus(reports),
+    vscode.window.registerTreeDataProvider("libero.reports", reportTree),
+    vscode.commands.registerCommand("libero.showBuildSummary", () => summary.show()),
+    vscode.commands.registerCommand("libero.refreshReports", () => reports.update()),
+    vscode.commands.registerCommand("libero.goToTimingPin", (pin: string) => reports.goToPin(pin)),
+    vscode.commands.registerCommand("libero.openReport", (n?: vscode.TreeItem) => {
+      if (n?.resourceUri) {
+        void vscode.commands.executeCommand("vscode.open", n.resourceUri);
+      }
+    }),
     ...registerCommands(service, jobs),
     vscode.commands.registerCommand("libero.rebuildDeviceDatabase", () => devices.build(true)),
     vscode.commands.registerCommand("libero.rebuildTclSchema", () => tcl.rebuild(true)),
@@ -104,10 +124,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
   void devices.update();
   hdl.start().catch((e: unknown) => log.error(`Libero language server did not start: ${String(e)}`));
   void tcl.update();
+  void reports.update();
   const constraints = new ConstraintService(service, devices, hdl);
   context.subscriptions.push(constraints);
   void constraints.update();
-  return { service, tree, jobs, devices, hdl, tcl, constraints };
+  return { service, tree, jobs, devices, hdl, tcl, constraints, reports, reportTree, summary };
 }
 
 export function deactivate() {}

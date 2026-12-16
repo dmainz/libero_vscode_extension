@@ -2,6 +2,13 @@
 
 ## 0.0.1 (unreleased)
 
+- M7 (in progress): build reports. Reads the compile resource report and Verify Timing's setup,
+  hold and violations reports from designer/<root>/ (XML from batch builds, HTML from the GUI) and
+  Synplify and Place and Route warning counts. A Reports view (utilization, worst slack per clock,
+  path sets, expanded paths, messages), a status bar item with the worst slack and LUT use, and a
+  Build Summary page. Timing pins open the declaring HDL line through the synthesized netlist.
+  Reports older than the netlist are marked.
+
 - M6 (in progress): PDC and SDC. `pdc` and `sdc` languages (Tcl grammar). PDC commands read at
   run time from the help's PolarFire PDC chapter (shared pages split by heading; flags from its
   examples, such as -DIRECTION); SDC uses SmartTime's commands. Completion of ports, free pins,

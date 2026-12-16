@@ -74,6 +74,14 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
   on a pin that is not a clock input, and a `-DIRECTION` that is not `INPUT`, `OUTPUT` or `INOUT` or
   that contradicts the root module (Libero ignores the value; the design's direction counts). Needs the device database (M3).
 
+- **Reports** (M7): after a build, the _Reports_ view in the Libero sidebar shows utilization (each
+  resource's used, total and percentage), setup and hold timing (worst slack per clock, the path
+  sets with their worst paths, and each expanded path), any violations, and warning counts per
+  step. The status bar shows the worst slack and LUT use. Clicking a path or pin opens the HDL line
+  of its register, through the synthesized netlist. **Libero: Show Build Summary** opens a page
+  with the same figures and the five worst paths. Reports from a GUI build (HTML) and a batch build
+  (XML) both work; a report older than the synthesized netlist is marked.
+
 ## Settings
 
 | Setting                                   | Meaning                                                                                    |
