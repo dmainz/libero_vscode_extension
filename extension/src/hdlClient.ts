@@ -35,6 +35,12 @@ export const TCL_SELECTOR = [
   { scheme: "file", pattern: "**/*.tcl" },
   // A new, unsaved script set to Tcl.
   { scheme: "untitled", language: "tcl" },
+  // PDC and SDC constraint files (Tcl syntax; M6).
+  { scheme: "file", language: "pdc" },
+  { scheme: "file", language: "sdc" },
+  { scheme: "file", pattern: "**/*.{pdc,sdc}" },
+  { scheme: "untitled", language: "pdc" },
+  { scheme: "untitled", language: "sdc" },
 ];
 
 const SLANG_EXTENSION = "hudson-river-trading.vscode-slang";

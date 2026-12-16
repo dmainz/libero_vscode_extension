@@ -1,6 +1,6 @@
 import { CompletionItemKind, MarkupKind, type CompletionItem, type Hover } from "vscode-languageserver";
 import type { TextDocument } from "vscode-languageserver-textdocument";
-import { allCommands, literalValue, tokenize, type TclCommandNode, type TclWord } from "./tokenizer";
+import { allCommands, literalValue, tokenize, type TclCommandNode, type TclWord } from "@libero/core";
 import { siteAt } from "./tclService";
 
 /**

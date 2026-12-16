@@ -3,6 +3,7 @@ import type { TextDocument } from "vscode-languageserver-textdocument";
 import type { TclSchema } from "@libero/core";
 import { uriToPath } from "./uri";
 import { basicCompletions, basicHover } from "./builtins";
+import { constraintKind } from "../constraints";
 import {
   checkTcl,
   detectDialect,
@@ -18,8 +19,13 @@ export class TclDocuments {
   private schema: TclSchema | undefined;
   private projectDir: string | undefined;
 
+  /** Tcl scripts, and PDC and SDC constraint files (Tcl syntax). */
   static isTcl(doc: TextDocument): boolean {
-    return doc.languageId === "tcl" || /\.tcl$/i.test(doc.uri.replace(/[?#].*$/, ""));
+    return (
+      doc.languageId === "tcl" ||
+      /\.tcl$/i.test(doc.uri.replace(/[?#].*$/, "")) ||
+      constraintKind(doc) !== undefined
+    );
   }
 
   setSchema(schema: TclSchema | undefined, projectDir: string | undefined): void {
@@ -30,7 +36,10 @@ export class TclDocuments {
   /** The document's dialect; Libero's own generated scripts count as plain unless they carry a pragma. */
   dialectOf(doc: TextDocument): FileDialect {
     const text = doc.getText();
-    const found = detectDialect(text, this.schema);
+    const pragma = pragmaDialect(text);
+    const kind = constraintKind(doc);
+    const found: FileDialect =
+      kind && !pragma ? { dialect: kind, source: "extension" } : detectDialect(text, this.schema);
     if (found.source !== "pragma" && isGeneratedScript(uriToPath(doc.uri), this.projectDir)) {
       return { dialect: undefined };
     }
@@ -45,7 +54,10 @@ export class TclDocuments {
     const found = this.dialectOf(doc);
     const source = found.source;
     const dialect = found.dialect ?? (assist && this.assistDefault(doc) ? "project" : undefined);
-    const commands = dialect ? this.schema?.dialects[dialect] : undefined;
+    // SDC files use SmartTime's commands (the SDC reference is in the SmartTime Tcl section).
+    const commands = dialect
+      ? (this.schema?.dialects[dialect] ?? (dialect === "sdc" ? this.schema?.dialects.smarttime : undefined))
+      : undefined;
     return dialect && commands ? { dialect, source, commands } : undefined;
   }
 
@@ -64,6 +76,7 @@ export class TclDocuments {
     return checkTcl(doc, d.commands, d.dialect, {
       authoritative: d.dialect === "project" && Boolean(this.schema?.sources.dump),
       unknownCommands: d.source === "pragma",
+      ignoreFlagCase: d.dialect === "pdc",
     });
   }
 

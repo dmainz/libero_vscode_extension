@@ -6,9 +6,14 @@
  * every dialect. Nothing generated from the install is stored in this repository.
  */
 
-/** The Tcl interpreters a script can be written for. */
-export type TclDialect = "project" | "flashpro" | "smarttime" | "smartpower" | "smartdebug" | "derive";
+/**
+ * The Tcl interpreters a file can be written for: the script dialects, plus the constraint
+ * dialects (PDC, SDC) that are chosen by file extension.
+ */
+export type TclDialect =
+  "project" | "flashpro" | "smarttime" | "smartpower" | "smartdebug" | "derive" | "pdc" | "sdc";
 
+/** Script dialects: set by a pragma or inferred from the commands a script uses. */
 export const TCL_DIALECTS: readonly TclDialect[] = [
   "project",
   "flashpro",
@@ -17,6 +22,13 @@ export const TCL_DIALECTS: readonly TclDialect[] = [
   "smartdebug",
   "derive",
 ];
+
+/**
+ * Constraint dialects, chosen by file extension (.pdc, .sdc). PDC commands come from the help's
+ * "PDC Commands for <family>" chapter; SDC files use SmartTime's commands (the SDC reference
+ * lives in the SmartTime Tcl section).
+ */
+export const CONSTRAINT_DIALECTS: readonly TclDialect[] = ["pdc", "sdc"];
 
 /** How often a flag may appear. */
 export type FlagRepeat = "once" | "many" | "atLeastOne";
@@ -43,7 +55,7 @@ export interface TclCommand {
 
 export type DialectCommands = Record<string, TclCommand>;
 
-export const TCL_SCHEMA_FORMAT = 1;
+export const TCL_SCHEMA_FORMAT = 2;
 
 export interface TclSchema {
   format: number;

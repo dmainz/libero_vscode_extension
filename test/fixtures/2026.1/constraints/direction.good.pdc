@@ -1,0 +1,7 @@
+# Fixture in the style of Libero's own PDC output; pins are made up. -DIRECTION as Libero writes
+# it (INPUT, OUTPUT, INOUT; any case), agreeing with the root module's ports; none is fine too.
+set_io -port_name clk -pin_name P1 -fixed true -DIRECTION INPUT
+set_io -port_name port1 -pin_name P3 -fixed true -DIRECTION Input
+set_io -port_name port3 -pin_name P5 -fixed true -DIRECTION OUTPUT
+set_io -port_name port4 -pin_name P4 -fixed true -DIRECTION output
+set_io -port_name port2 -pin_name P2 -fixed true

@@ -49,6 +49,19 @@ function fakeInstall(): string {
   );
   page("t1.html", "21.6.1 SYNTHESIZE");
   page("t2.html", "21.6.2 PLACEROUTE");
+  // PDC chapter: the section name sits in a navigation link; examples use -DIRECTION.
+  const pdcNav = '<nav><a href="p0.html"><ph class="x">10.1</ph> PDC Commands for PolarFire</a></nav>';
+  page("p0.html", "10.1 Introduction", pdcNav);
+  page(
+    "p1.html",
+    "10.1.3.3 set_io",
+    pdcNav + "<pre>set_io -port_name &lt;name&gt; [-pin_name &lt;pin&gt;]</pre>",
+  );
+  page(
+    "p2.html",
+    "10.1.1 PDC Syntax Conventions",
+    pdcNav + "<pre>set_io -port_name A -DIRECTION INPUT</pre>",
+  );
   return root;
 }
 
@@ -262,5 +275,47 @@ suite("Libero jobs (fake Libero)", function () {
     const device = api.tree.rootNodes.find((n) => n.label === "Device")!;
     const dbNode = device.children.find((n) => n.label === "Device database")!;
     assert.match(String(dbNode.description), /user I\/O, 10 banks/);
+  });
+
+  test("checks and completes PDC against the device database", async () => {
+    if (!api.devices.database) {
+      await api.devices.build(true);
+    }
+    const db = api.devices.database!;
+    // The PDC commands come from the (fake) help; rebuild in case an earlier run cached the table.
+    await api.tcl.rebuild(true);
+    await api.constraints.update();
+    const userPins = db.pins.filter((p) => p.ioType && p.bank).map((p) => p.pin);
+    assert.ok(userPins.length > 1);
+    const [first] = userPins;
+
+    // A PDC file outside the fixture (never written in place): one pin used twice.
+    const dir = mkdtempSync(path.join(tmpdir(), "libero-pdc-"));
+    const file = path.join(dir, "io.pdc");
+    writeFileSync(
+      file,
+      `set_io -port_name a -pin_name ${first} -DIRECTION INPUT\nset_io -port_name b -pin_name ${first}\nset_io -port_name c -pin_name \n`,
+    );
+    const doc = await vscode.workspace.openTextDocument(file);
+    assert.strictEqual(doc.languageId, "pdc");
+
+    let diags: vscode.Diagnostic[] = [];
+    for (let i = 0; i < 50 && !diags.some((d) => d.code === "duplicate-pin"); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      diags = vscode.languages.getDiagnostics(doc.uri);
+    }
+    const dup = diags.filter((d) => d.code === "duplicate-pin");
+    assert.strictEqual(dup.length, 2, JSON.stringify(diags.map((d) => d.message)));
+    // -DIRECTION is known (the help's PDC examples use it).
+    assert.ok(!diags.some((d) => /DIRECTION/.test(d.message)), JSON.stringify(diags.map((d) => d.message)));
+
+    const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+      "vscode.executeCompletionItemProvider",
+      doc.uri,
+      new vscode.Position(2, 32),
+    );
+    const labels = list.items.map((i) => (typeof i.label === "string" ? i.label : i.label.label));
+    assert.ok(labels.includes(userPins[1]!), labels.slice(0, 10).join(", "));
+    assert.ok(!labels.includes(first!), "a used pin is not offered");
   });
 });

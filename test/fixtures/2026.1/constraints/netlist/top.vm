@@ -1,0 +1,105 @@
+// Hand-written fixture in the style of a synthesized netlist (synthesis/<root>.vm):
+// hierarchy kept, escaped bus-bit instances, suffixed nets, a renamed parameterized module.
+`timescale 100 ps/100 ps
+module sync2 (
+  d_c,
+  clk,
+  q
+)
+;
+input d_c ;
+input clk ;
+output q ;
+wire d_c ;
+wire clk ;
+wire q ;
+wire s1_Z ;
+wire VCC ;
+wire GND ;
+// @6:7
+  SLE s1 (
+	.Q(s1_Z),
+	.CLK(clk),
+	.D(d_c),
+	.EN(VCC)
+);
+  SLE s2 (
+	.Q(q),
+	.CLK(clk),
+	.D(s1_Z),
+	.EN(VCC)
+);
+  VCC VCC_Z (
+	.Y(VCC)
+);
+  GND GND_Z (
+	.Y(GND)
+);
+endmodule /* sync2 */
+
+module counter_4s (
+  en,
+  clk,
+  q_c
+)
+;
+input en ;
+input clk ;
+output [3:0] q_c ;
+wire en ;
+wire clk ;
+wire [3:0] q_c ;
+wire [3:0] q_s;
+  SLE \q[0]  (
+	.Q(q_c[0]),
+	.CLK(clk),
+	.D(q_s[0]),
+	.EN(en)
+);
+  SLE \q[1]  (
+	.Q(q_c[1]),
+	.CLK(clk),
+	.D(q_s[1]),
+	.EN(en)
+);
+  ARI1 \q_cry[0]  (
+	.FCO(q_s[1]),
+	.A(q_c[0])
+);
+endmodule /* counter_4s */
+
+module top (
+  clk,
+  en_async,
+  count
+)
+;
+input clk ;
+input en_async ;
+output [3:0] count ;
+wire clk ;
+wire en_async ;
+wire [3:0] count ;
+wire clk_c ;
+wire en_s ;
+wire en_async_c ;
+wire [3:0] count_c ;
+  CLKINT clk_ibuf_RNIA1 (
+	.Y(clk_c),
+	.A(clk)
+);
+  sync2 u_sync (
+	.d_c(en_async_c),
+	.clk(clk_c),
+	.q(en_s)
+);
+  counter_4s u_cnt (
+	.en(en_s),
+	.clk(clk_c),
+	.q_c(count_c[3:0])
+);
+  INBUF en_async_ibuf (
+	.Y(en_async_c),
+	.PAD(en_async)
+);
+endmodule /* top */

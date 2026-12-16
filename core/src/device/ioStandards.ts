@@ -133,3 +133,52 @@ async function head(file: string, bytes: number): Promise<string> {
     await h.close();
   }
 }
+
+/**
+ * Single-ended and differential use of each `-io_std` value, from the PDC `set_io` page's
+ * table ("-io_std Value | I/O Standard", then "Single | Differential" with YES/NO cells).
+ * Undefined when the page has no such table.
+ */
+export function parseIoStdKinds(
+  html: string,
+): Record<string, { single: boolean; differential: boolean }> | undefined {
+  for (const t of htmlTables(html)) {
+    if (!/^-io_std Value$/i.test(t.rows[0]?.[0] ?? "")) {
+      continue;
+    }
+    const out: Record<string, { single: boolean; differential: boolean }> = {};
+    for (const r of t.rows) {
+      if (r.length === 3 && /^(YES|NO)$/i.test(r[1]!) && /^(YES|NO)$/i.test(r[2]!)) {
+        out[r[0]!.toUpperCase()] = { single: /^YES$/i.test(r[1]!), differential: /^YES$/i.test(r[2]!) };
+      }
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+  }
+  return undefined;
+}
+
+/** Searches the help folder for the PolarFire `set_io` page's -io_std table. */
+export async function readIoStdKinds(
+  helpDir: string,
+): Promise<Record<string, { single: boolean; differential: boolean }> | undefined> {
+  let names: string[];
+  try {
+    names = await fs.readdir(helpDir);
+  } catch {
+    return undefined;
+  }
+  for (const n of names) {
+    if (!n.endsWith(".html")) {
+      continue;
+    }
+    const p = path.join(helpDir, n);
+    if (!/<title>[^<]*\bset_io<\/title>/.test(await head(p, 4096))) {
+      continue;
+    }
+    const kinds = parseIoStdKinds(await fs.readFile(p, "utf8"));
+    if (kinds) {
+      return kinds;
+    }
+  }
+  return undefined;
+}
