@@ -15,6 +15,13 @@ export interface ConstraintContext {
   ioStdKinds?: IoStdKinds;
   /** The root module and the HDL files that may define it (top-level ports). */
   top?: { name: string; files: string[] };
+  /**
+   * The synthesized netlist (`synthesis/<root>.vm`) for SDC get_cells, get_pins and get_nets,
+   * with the HDL files it is dated against.
+   */
+  netlist?: { file: string; hdlFiles: string[] };
+  /** SDC files used only by synthesis: their names are RTL names, so the netlist does not apply. */
+  synthesisOnlySdc?: string[];
 }
 
 /** Client → server notification carrying the ConstraintContext. */

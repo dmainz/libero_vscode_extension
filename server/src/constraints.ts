@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import {
   CompletionItemKind,
+  type CompletionList,
   DiagnosticSeverity,
   MarkupKind,
   type CompletionItem,
@@ -11,6 +12,15 @@ import { TextDocument } from "vscode-languageserver-textdocument";
 import {
   allCommands,
   checkConstraints,
+  checkDirections,
+  checkSdcNetlistObjects,
+  DIRECTIONS_FOR,
+  PDC_DIRECTIONS,
+  moduleAt,
+  NETLIST_QUERIES,
+  netlistNames,
+  netlistStatus,
+  parseVerilogNetlist,
   drivesPin,
   literalValue,
   readPdc,
@@ -22,6 +32,9 @@ import {
   type DevicePin,
   type HdlIndex,
   type HdlPort,
+  type Netlist,
+  type NetlistNames,
+  type NetlistStatus,
   type PdcModel,
   type TclWord,
 } from "@libero/core";
@@ -64,8 +77,19 @@ export function portBits(p: HdlPort): string[] {
  * Device-aware PDC and SDC editing (plan M6): validation across the project's PDC files, and
  * completion of ports, pins, I/O standards and banks from the design and the device database.
  */
+/** The synthesized netlist as last read, kept while the file's date is unchanged. */
+interface NetlistState {
+  status: NetlistStatus;
+  netlist: Netlist;
+  names: NetlistNames;
+}
+
+/** Most netlist completions sent at once; past it the list is marked incomplete and narrowed. */
+const MAX_NETLIST_ITEMS = 2000;
+
 export class ConstraintDocuments {
   private context: ConstraintContext = { pdcFiles: [], sdcFiles: [] };
+  private netlistCache: NetlistState | undefined;
 
   constructor(
     private readonly hdl: HdlIndex,
@@ -142,17 +166,30 @@ export class ConstraintDocuments {
     for (const m of models) {
       out.set(this.uriFor(m.file), []);
     }
+    const issues: ConstraintIssue[] = await this.sdcIssues(out);
     const db = this.context.device;
     if (!db) {
-      return out;
+      // -DIRECTION needs only the root module.
+      issues.push(...checkDirections(models, await this.portDirections(), this.context.top?.name));
+      return this.toDiagnostics(out, issues);
     }
-    const issues = checkConstraints({
-      pdc: models,
-      db,
-      ioStdKinds: this.context.ioStdKinds,
-      clockPorts: await this.clockPorts(),
-      portDirections: await this.portDirections(),
-    });
+    issues.push(
+      ...checkConstraints({
+        pdc: models,
+        db,
+        ioStdKinds: this.context.ioStdKinds,
+        clockPorts: await this.clockPorts(),
+        portDirections: await this.portDirections(),
+        top: this.context.top?.name,
+      }),
+    );
+    return this.toDiagnostics(out, issues);
+  }
+
+  private async toDiagnostics(
+    out: Map<string, Diagnostic[]>,
+    issues: ConstraintIssue[],
+  ): Promise<Map<string, Diagnostic[]>> {
     const docs = new Map<string, TextDocument>();
     for (const i of issues) {
       const uri = this.uriFor(i.file);
@@ -164,6 +201,66 @@ export class ConstraintDocuments {
       out.set(uri, [...(out.get(uri) ?? []), toDiagnostic(doc, i)]);
     }
     return out;
+  }
+
+  /**
+   * The synthesized netlist with its date against the HDL: re-read when the file changes.
+   * Undefined when the project has none (not synthesized, or no root module).
+   */
+  async netlist(): Promise<NetlistState | undefined> {
+    const n = this.context.netlist;
+    const top = this.context.top?.name;
+    if (!n || !top) {
+      return undefined;
+    }
+    const status = await netlistStatus(n.file, n.hdlFiles);
+    if (!status) {
+      this.netlistCache = undefined;
+      return undefined;
+    }
+    const c = this.netlistCache;
+    if (c && c.status.file === status.file && c.status.mtimeMs === status.mtimeMs && c.names.top === top) {
+      c.status = status;
+      return c;
+    }
+    try {
+      const netlist = parseVerilogNetlist(await fs.readFile(n.file, "utf8"));
+      this.netlistCache = { status, netlist, names: netlistNames(netlist, top) };
+    } catch {
+      this.netlistCache = undefined;
+    }
+    return this.netlistCache;
+  }
+
+  /** Whether an SDC file's names are the synthesized netlist's (not a synthesis-only file). */
+  private usesNetlist(file: string): boolean {
+    return !(this.context.synthesisOnlySdc ?? []).some((f) => samePath(f, file));
+  }
+
+  /**
+   * get_cells, get_pins and get_nets patterns that match nothing, in the project's SDC files and
+   * open SDC documents. Only against an up-to-date netlist: names change with every synthesis.
+   */
+  private async sdcIssues(out: Map<string, Diagnostic[]>): Promise<ConstraintIssue[]> {
+    const files = new Set(this.context.sdcFiles);
+    for (const d of this.openDocs()) {
+      if (constraintKind(d) === "sdc") {
+        files.add(uriToPath(d.uri));
+      }
+    }
+    const nl = await this.netlist();
+    const issues: ConstraintIssue[] = [];
+    for (const f of files) {
+      const t = await this.textOf(f);
+      if (t === undefined) {
+        continue;
+      }
+      out.set(this.uriFor(f), out.get(this.uriFor(f)) ?? []);
+      if (nl && !nl.status.stale && this.usesNetlist(f)) {
+        issues.push(...checkSdcNetlistObjects(f, t, nl.names));
+      }
+    }
+    return issues;
   }
 
   /** The URI the client knows a file by (an open document's), else a file: URI. */
@@ -189,7 +286,10 @@ export class ConstraintDocuments {
   }
 
   /** Completions in a PDC or SDC document, or undefined to leave the position to the Tcl help. */
-  async completions(doc: TextDocument, before: string): Promise<CompletionItem[] | undefined> {
+  async completions(
+    doc: TextDocument,
+    before: string,
+  ): Promise<CompletionItem[] | CompletionList | undefined> {
     const kind = constraintKind(doc);
     const site = siteAt(before);
     const cmd = site.cmd;
@@ -221,7 +321,10 @@ export class ConstraintDocuments {
     if (kind === "pdc" && name === "set_io" && prevFlag) {
       const flag = prevFlag.toLowerCase();
       if (flag === "port_name") {
-        const used = new Set((await this.pdcModels()).flatMap((m) => m.io.map((a) => a.port.value)));
+        // Placed ports only: Libero's generated top.pdc names every port with -DIRECTION and no pin.
+        const used = new Set(
+          (await this.pdcModels()).flatMap((m) => m.io.filter((a) => a.pin).map((a) => a.port.value)),
+        );
         const ports = (await this.topPorts()).filter((p) => !used.has(p.name));
         return items(
           ports.map((p) => ({
@@ -240,6 +343,24 @@ export class ConstraintDocuments {
         return items(
           free.sort(comparePins).map((p) => ({ label: p.pin, detail: pinDetail(p), doc: pinDoc(p) })),
           CompletionItemKind.Value,
+        );
+      }
+      if (flag === "direction") {
+        // The values Libero writes; those the root module's port can have first.
+        const i = cmd.words.findIndex((w) => /^-port_name$/i.test(literalValue(w) ?? ""));
+        const port = i >= 0 && cmd.words[i + 1] ? literalValue(cmd.words[i + 1]!)?.trim() : undefined;
+        const hdl = port
+          ? ((await this.portDirections()).get(port) ??
+            (await this.portDirections()).get(port.replace(/\[.*$/, "")))
+          : undefined;
+        const fits = hdl ? (DIRECTIONS_FOR[hdl.toLowerCase()] ?? []) : [];
+        const order = [...fits, ...PDC_DIRECTIONS.filter((d) => !fits.includes(d))];
+        return items(
+          order.map((d) => ({
+            label: d,
+            detail: fits.includes(d) ? `${port} is an ${hdl} of ${this.context.top!.name}` : undefined,
+          })),
+          CompletionItemKind.EnumMember,
         );
       }
       if ((flag === "io_std" || flag === "iostd") && db) {
@@ -274,6 +395,10 @@ export class ConstraintDocuments {
         CompletionItemKind.Field,
       );
     }
+    const query = name ? NETLIST_QUERIES[name] : undefined;
+    if (query && !(cur && /^-/.test(cur.text)) && prevFlag !== "of_objects" && prevFlag !== "filter") {
+      return this.netlistCompletions(doc, before, cur, query);
+    }
     if (name === "get_clocks" && !prevFlag) {
       return items(
         [...(await this.clockNames())].map((c) => ({ label: c, detail: "clock" })),
@@ -281,6 +406,80 @@ export class ConstraintDocuments {
       );
     }
     return undefined;
+  }
+
+  /**
+   * Netlist names for get_cells, get_pins and get_nets, one hierarchy level at a time: the typed
+   * path up to its last `/` picks the level; instances that lead further end
+   * in `/` and reopen the list.
+   */
+  private async netlistCompletions(
+    doc: TextDocument,
+    before: string,
+    cur: TclWord | undefined,
+    kind: "cells" | "pins" | "nets",
+  ): Promise<CompletionItem[] | CompletionList | undefined> {
+    const nl = await this.netlist();
+    if (!nl || !this.usesNetlist(uriToPath(doc.uri))) {
+      return undefined;
+    }
+    const inGroup = cur && (cur.kind === "braced" || cur.kind === "quoted");
+    const wordStart = cur ? cur.start + (inGroup ? 1 : 0) : before.length;
+    // Inside `{a b c` only the last pattern is being typed.
+    const typed = before.slice(wordStart);
+    const fragStart = wordStart + typed.search(/\S*$/);
+    const frag = before.slice(fragStart);
+    const cut = frag.lastIndexOf("/");
+    const prefix = cut >= 0 ? frag.slice(0, cut + 1) : "";
+    const path = frag.slice(0, Math.max(cut, 0)).split("/").filter(Boolean);
+    const leaf = frag.slice(cut + 1).toLowerCase();
+    const range = { start: doc.positionAt(fragStart), end: doc.positionAt(before.length) };
+    const stale = nl.status.stale ? " (netlist older than the HDL: re-run synthesis)" : "";
+    const values: Array<{ label: string; detail: string; k: CompletionItemKind; more?: boolean }> = [];
+
+    const level = moduleAt(nl.netlist, nl.names.top, path);
+    for (const inst of level?.instances ?? []) {
+      const child = nl.netlist.get(inst.cell);
+      if (kind === "cells" && !child) {
+        values.push({ label: prefix + inst.name, detail: inst.cell, k: CompletionItemKind.Class });
+      }
+      if (child || kind === "pins") {
+        values.push({
+          label: `${prefix}${inst.name}/`,
+          detail: child ? `${inst.cell} (hierarchy)` : `${inst.cell} pins`,
+          k: CompletionItemKind.Module,
+          more: true,
+        });
+      }
+    }
+    if (kind === "nets") {
+      for (const n of level?.nets ?? []) {
+        values.push({ label: prefix + n, detail: "net", k: CompletionItemKind.Variable });
+      }
+    }
+    if (kind === "pins" && path.length > 0) {
+      // The typed path ends at an instance: its pins.
+      const parent = moduleAt(nl.netlist, nl.names.top, path.slice(0, -1));
+      const inst = parent?.instances.find((x) => x.name === path[path.length - 1]);
+      // Only primitives have pins in Libero's flat timing view.
+      const prim = inst && !nl.netlist.get(inst.cell) ? inst : undefined;
+      for (const p of prim?.pins ?? []) {
+        values.push({ label: prefix + p, detail: `pin of ${prim!.cell}`, k: CompletionItemKind.Field });
+      }
+    }
+    const matching = values.filter((v) => v.label.slice(prefix.length).toLowerCase().includes(leaf));
+    const shown = matching.slice(0, MAX_NETLIST_ITEMS);
+    const items: CompletionItem[] = shown.map((v, i) => ({
+      label: v.label,
+      kind: v.k,
+      detail: v.detail + stale,
+      sortText: String(i).padStart(6, "0"),
+      filterText: v.label,
+      // A bare word would read `[...]` as a command: brace names with brackets there.
+      textEdit: { range, newText: !inGroup && /[[\]]/.test(v.label) ? `{${v.label}}` : v.label },
+      ...(v.more ? { command: { title: "Next level", command: "editor.action.triggerSuggest" } } : {}),
+    }));
+    return matching.length > shown.length ? { isIncomplete: true, items } : items;
   }
 
   /** Clock names from `create_clock -name` in the SDC files (and open SDC documents). */
@@ -445,7 +644,7 @@ function toDiagnostic(doc: TextDocument, i: ConstraintIssue): Diagnostic {
   return {
     range: { start: doc.positionAt(i.start), end: doc.positionAt(i.end) },
     severity: i.severity === "error" ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning,
-    source: "libero device",
+    source: i.rule === "netlist-object-not-found" ? "libero netlist" : "libero device",
     code: i.rule,
     message: i.message,
   };

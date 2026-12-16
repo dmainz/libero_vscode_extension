@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -77,13 +77,23 @@ function setup(open: TextDocument[], projectFiles: Record<string, string> = {}) 
 }
 
 const pdc = (text: string, uri = "file:///w/io.pdc") => TextDocument.create(uri, "pdc", 1, text);
+const completionItems = async (docs: ConstraintDocuments, d: TextDocument) => {
+  const r = await docs.completions(d, d.getText());
+  return Array.isArray(r) ? r : r?.items;
+};
 const labels = async (docs: ConstraintDocuments, d: TextDocument) =>
-  (await docs.completions(d, d.getText()))?.map((i) => i.label);
+  (await completionItems(docs, d))?.map((i) => i.label);
 
 describe("PDC completion", () => {
   it("offers the top level's unassigned ports, bus bits expanded", async () => {
     const d = pdc("set_io -port_name clk -pin_name P1\nset_io -port_name {");
     const { docs } = setup([d]);
+    expect(await labels(docs, d)).toEqual(["d[1]", "d[0]", "q"]);
+  });
+
+  it("still offers ports another file names without a pin (Libero's generated top.pdc)", async () => {
+    const d = pdc("set_io -port_name clk -pin_name P1\nset_io -port_name {");
+    const { docs } = setup([d], { "top.pdc": "set_io -port_name {q} -DIRECTION Output\n" });
     expect(await labels(docs, d)).toEqual(["d[1]", "d[0]", "q"]);
   });
 
@@ -120,6 +130,15 @@ describe("PDC completion", () => {
     expect(await labels(setup([n]).docs, n)).toEqual(["LVCMOS33", "LVCMOS18"]);
   });
 
+  it("offers the -DIRECTION values Libero writes, the port's own first", async () => {
+    const d = pdc("set_io -port_name q -pin_name P1 -DIRECTION ");
+    const items = (await completionItems(setup([d]).docs, d))!;
+    expect(items.map((i) => i.label)).toEqual(["OUTPUT", "INPUT", "INOUT"]);
+    expect(items[0]!.detail).toBe("q is an output of top");
+    const e = pdc("set_io -port_name nothere -DIRECTION ");
+    expect(await labels(setup([e]).docs, e)).toEqual(["INPUT", "OUTPUT", "INOUT"]);
+  });
+
   it("offers banks and bank voltages for set_iobank", async () => {
     const b = pdc("set_iobank -bank_name ");
     expect(await labels(setup([b]).docs, b)).toEqual(["Bank1"]);
@@ -153,6 +172,102 @@ describe("SDC completion", () => {
   });
 });
 
+/** A project with the hand-written netlist fixture as its synthesized netlist. */
+function withNetlist(
+  open: TextDocument[],
+  projectFiles: Record<string, string> = {},
+  synthesisOnly: string[] = [],
+) {
+  const { docs, dir } = setup(open, projectFiles);
+  const vm = path.join(dir, "synthesis", "top.vm");
+  mkdirSync(path.dirname(vm));
+  copyFileSync(path.resolve(__dirname, "../../test/fixtures/2026.1/constraints/netlist/top.vm"), vm);
+  const hdl = path.join(dir, "top.v");
+  const old = new Date(Date.now() - 60_000);
+  utimesSync(hdl, old, old);
+  docs.setContext({
+    projectDir: dir,
+    pdcFiles: [],
+    sdcFiles: Object.keys(projectFiles).map((f) => path.join(dir, f)),
+    top: { name: "top", files: [hdl] },
+    netlist: { file: vm, hdlFiles: [hdl] },
+    synthesisOnlySdc: synthesisOnly.map((f) => path.join(dir, f)),
+  });
+  return { docs, dir, hdl };
+}
+const sdc = (text: string, uri = "file:///w/t.sdc") => TextDocument.create(uri, "sdc", 1, text);
+
+describe("SDC netlist objects", () => {
+  it("completes get_cells one hierarchy level at a time", async () => {
+    const top = sdc("set_false_path -from [get_cells {");
+    const { docs } = withNetlist([top]);
+    // Module instances only lead deeper: Libero's timing view has no cell for them.
+    expect(await labels(docs, top)).toEqual(["clk_ibuf_RNIA1", "u_sync/", "u_cnt/", "en_async_ibuf"]);
+    const deeper = sdc("set_false_path -from [get_cells {u_sync/s1 u_cnt/q");
+    const items = (await completionItems(docs, deeper))!;
+    expect(items.map((i) => i.label)).toEqual(["u_cnt/q[0]", "u_cnt/q[1]", "u_cnt/q_cry[0]"]);
+    // Only the last pattern of the braced list is replaced.
+    const edit = items[0]!.textEdit as { range: { start: { character: number } } };
+    expect(edit.range.start.character).toBe(deeper.getText().lastIndexOf("u_cnt/q"));
+  });
+
+  it("completes primitive pins as inst/PIN, and nets of a level", async () => {
+    const { docs } = withNetlist([]);
+    expect(await labels(docs, sdc("[get_pins {u_sync/s1/"))).toEqual([
+      "u_sync/s1/Q",
+      "u_sync/s1/CLK",
+      "u_sync/s1/D",
+      "u_sync/s1/EN",
+    ]);
+    expect(await labels(docs, sdc("[get_pins {u_sync/"))).toEqual([
+      "u_sync/s1/",
+      "u_sync/s2/",
+      "u_sync/VCC_Z/",
+      "u_sync/GND_Z/",
+    ]);
+    expect(await labels(docs, sdc("[get_nets {u_sync/s"))).toEqual(["u_sync/s1_Z"]);
+    // Hierarchy entries reopen the list; bracketed names are braced in a bare word.
+    const items = (await completionItems(docs, sdc("[get_cells u_cnt/")))!;
+    expect(items[0]!.textEdit).toMatchObject({ newText: "{u_cnt/q[0]}" });
+    const hier = (await completionItems(docs, sdc("[get_cells u")))!.find((i) => i.label === "u_cnt/")!;
+    expect(hier.command?.command).toBe("editor.action.triggerSuggest");
+  });
+
+  it("warns about patterns the netlist lacks, in project and open SDC files", async () => {
+    const open = sdc("set_false_path -to [get_pins {u_sync/s9:D}]\n");
+    const { docs } = withNetlist([open], { "timing.sdc": "set_false_path -to [get_cells {nope}]\n" });
+    const all = await docs.diagnostics();
+    expect(all.get(open.uri)!.map((x) => [x.code, x.source, x.message])).toEqual([
+      [
+        "netlist-object-not-found",
+        "libero netlist",
+        "No pin matches u_sync/s9:D in the synthesized netlist of top.",
+      ],
+    ]);
+    const timing = [...all.entries()].find(([u]) => u.endsWith("/timing.sdc"))!;
+    expect(timing[1].map((x) => x.code)).toEqual(["netlist-object-not-found"]);
+  });
+
+  it("does not check against a stale netlist, and marks its completions", async () => {
+    const open = sdc("set_false_path -to [get_pins {u_sync/s9:D}]\n[get_cells {u_s");
+    const { docs, hdl } = withNetlist([open]);
+    utimesSync(hdl, new Date(), new Date(Date.now() + 5_000));
+    expect((await docs.diagnostics()).get(open.uri)).toEqual([]);
+    const [item] = (await completionItems(docs, open))!;
+    expect(item!.detail).toMatch(/netlist older than the HDL: re-run synthesis/);
+  });
+
+  it("leaves synthesis-only SDC files alone (RTL names)", async () => {
+    const { docs, dir } = withNetlist([], { "synth.sdc": "set_false_path -to [get_cells {rtl_reg}]\n" }, [
+      "synth.sdc",
+    ]);
+    const all = await docs.diagnostics();
+    expect([...all.entries()].find(([u]) => u.endsWith("/synth.sdc"))![1]).toEqual([]);
+    const d = sdc("[get_cells {", `file://${path.join(dir, "synth.sdc")}`);
+    expect(await docs.completions(d, d.getText())).toBeUndefined();
+  });
+});
+
 describe("PDC hover and problems", () => {
   it("shows a pin's function, bank, pair and clock roles", () => {
     const d = pdc("set_io -port_name clk -pin_name P1\n");
@@ -174,6 +289,16 @@ describe("PDC hover and problems", () => {
     expect(mine.map((x) => x.code).sort()).toEqual(["clock-pin", "duplicate-pin"]);
     const other = [...all.entries()].find(([u]) => u.endsWith("/u.pdc"))!;
     expect(other[1].map((x) => x.code)).toEqual(["duplicate-pin"]);
+  });
+});
+
+describe("-DIRECTION problems", () => {
+  it("are reported without a device database", async () => {
+    const d = pdc("set_io -port_name clk -DIRECTION OUTPUT\nset_io -port_name q -DIRECTION OUPUT\n");
+    const { docs, dir } = setup([d]);
+    docs.setContext({ pdcFiles: [], sdcFiles: [], top: { name: "top", files: [path.join(dir, "top.v")] } });
+    const codes = (await docs.diagnostics()).get(d.uri)!.map((x) => x.code);
+    expect(codes).toEqual(["direction-mismatch", "direction-value"]);
   });
 });
 

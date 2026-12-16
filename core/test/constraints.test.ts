@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   checkConstraints,
+  checkDirections,
+  drivesPin,
   exampleFlags,
   parseIoStdKinds,
   readCommandPages,
@@ -101,6 +103,8 @@ describe("PDC validation rules (plan M6): a fixture that triggers each, and one 
     ["diff-n-pin", "diff-n-pin.bad.pdc", "diff-pair.good.pdc"],
     ["diff-partner-used", "diff-partner-used.bad.pdc", "diff-pair.good.pdc"],
     ["clock-pin", "clock-pin.bad.pdc", "clock-pin.good.pdc"],
+    ["direction-value", "direction-value.bad.pdc", "direction.good.pdc"],
+    ["direction-mismatch", "direction-mismatch.bad.pdc", "direction.good.pdc"],
   ];
   it.each(cases)("%s: %s triggers it, %s does not", (rule, bad, good) => {
     expect(rulesFor(bad)).toContain(rule);
@@ -112,7 +116,7 @@ describe("PDC validation rules (plan M6): a fixture that triggers each, and one 
     const f = dir("vcci-conflict.bad.pdc");
     const issues = checkConstraints({ pdc: [readPdc(f, readFileSync(f, "utf8"))], db });
     expect(issues.map((i) => i.message)).toEqual([
-      "LVCMOS18 output needs VCCI 1.8V, but output port1 (LVCMOS33) in the same bank (Bank1) needs 3.3V.",
+      "LVCMOS18 output needs VCCI 1.8V, but output port3 (LVCMOS33) in the same bank (Bank1) needs 3.3V.",
     ]);
     // Without -DIRECTION or the module's directions, nothing is assumed.
     const unknown = readPdc(
@@ -120,6 +124,41 @@ describe("PDC validation rules (plan M6): a fixture that triggers each, and one 
       "set_io -port_name a -pin_name P3 -io_std LVCMOS33\nset_io -port_name b -pin_name P5 -io_std LVCMOS18\n",
     );
     expect(checkConstraints({ pdc: [unknown], db })).toEqual([]);
+  });
+
+  it("explains -DIRECTION problems: a value Libero never writes, and one the port cannot have", () => {
+    const pdc = readPdc(
+      "/p/d.pdc",
+      [
+        "set_io -port_name port3 -pin_name P3 -DIRECTION OUTPT",
+        "set_io -port_name port4 -pin_name P5 -DIRECTION sideways",
+        "set_io -port_name port1 -pin_name P1 -DIRECTION Output",
+        "set_io -port_name bidi -pin_name P2 -DIRECTION OUTPUT",
+        "set_io -port_name bidi2 -pin_name P10 -DIRECTION INPUT",
+        "",
+      ].join("\n"),
+    );
+    const dirs = new Map([...portDirections, ["bidi", "inout"], ["bidi2", "inout"]]);
+    expect(checkDirections([pdc], dirs, "top").map((i) => i.message)).toEqual([
+      "-DIRECTION OUTPT is not INPUT, OUTPUT or INOUT (did you mean OUTPUT?). Libero does not check it.",
+      "-DIRECTION sideways is not INPUT, OUTPUT or INOUT. Libero does not check it.",
+      "-DIRECTION Output, but port1 is an input of top. Libero uses the design's direction and ignores this one.",
+    ]);
+    // An HDL inout may come out OUTPUT (only driven) or INPUT (only read): no complaint.
+  });
+
+  it("takes a port's direction from the root module over -DIRECTION, which Libero ignores", () => {
+    const at = (line: string) => readPdc("/p/x.pdc", line).io[0]!;
+    // HDL input, PDC says OUTPUT: not driving.
+    expect(drivesPin(at("set_io -port_name port1 -DIRECTION OUTPUT"), portDirections)).toBe(false);
+    // HDL output, PDC says INPUT: driving.
+    expect(drivesPin(at("set_io -port_name port3 -DIRECTION INPUT"), portDirections)).toBe(true);
+    // HDL inout narrowed by a valid -DIRECTION; unknown port: -DIRECTION stands in.
+    const inout = new Map([["io", "inout"]]);
+    expect(drivesPin(at("set_io -port_name io -DIRECTION INPUT"), inout)).toBe(false);
+    expect(drivesPin(at("set_io -port_name io"), inout)).toBe(true);
+    expect(drivesPin(at("set_io -port_name other -DIRECTION OUTPUT"), inout)).toBe(true);
+    expect(drivesPin(at("set_io -port_name other -DIRECTION OUTPT"), inout)).toBe(false);
   });
 
   it("reports a duplicate on both commands, with where the other one is", () => {

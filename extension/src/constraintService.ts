@@ -3,6 +3,7 @@ import {
   activeAssociations,
   CONSTRAINT_CONTEXT_NOTIFICATION,
   helpDirOf,
+  netlistPath,
   readIoStdKinds,
   type ConstraintContext,
   type IoStdKinds,
@@ -32,6 +33,13 @@ export function projectSdcFiles(project: LiberoProject): string[] {
   return project.files.filter((f) => f.category === "constraint" && /^sdc$/i.test(f.kind)).map((f) => f.path);
 }
 
+/** SDC files associated with synthesis and not with timing or place-and-route (RTL names). */
+export function synthesisOnlySdcFiles(project: LiberoProject): string[] {
+  const a = activeAssociations(project);
+  const later = new Set([...a.timing, ...a.placeAndRoute]);
+  return a.synthesis.filter((f) => /\.sdc$/i.test(f) && !later.has(f));
+}
+
 /**
  * Sends the language server what PDC and SDC editing needs (plan M6): the project's constraint
  * files, the device database, the help's single/differential table and the root module.
@@ -49,6 +57,14 @@ export class ConstraintService implements vscode.Disposable {
       service.onDidChange(() => void this.update()),
       devices.onDidChange(() => void this.update()),
     );
+    // A new synthesized netlist changes the names SDC get_cells, get_pins and get_nets can use.
+    const vm = vscode.workspace.createFileSystemWatcher("**/synthesis/*.vm");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void this.update(), 500);
+    };
+    this.subs.push(vm, vm.onDidCreate(later), vm.onDidChange(later), vm.onDidDelete(later));
   }
 
   /** The context for the current project (exported for tests). */
@@ -72,6 +88,8 @@ export class ConstraintService implements vscode.Disposable {
       top: root
         ? { name: root, files: rootFile ? [rootFile, ...hdlFiles.filter((f) => f !== rootFile)] : hdlFiles }
         : undefined,
+      netlist: root ? { file: netlistPath(project.projectDir, root), hdlFiles } : undefined,
+      synthesisOnlySdc: synthesisOnlySdcFiles(project),
     };
   }
 

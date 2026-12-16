@@ -1,0 +1,4 @@
+# Fixture: -DIRECTION disagrees with the root module (port1 is an input, port3 an output).
+# Libero ignores -DIRECTION when reading and uses the netlist, so the file is misleading.
+set_io -port_name port1 -pin_name P3 -fixed true -DIRECTION OUTPUT
+set_io -port_name port3 -pin_name P5 -fixed true -DIRECTION INOUT

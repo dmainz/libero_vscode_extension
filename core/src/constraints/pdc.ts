@@ -24,6 +24,8 @@ export interface IoAssignment {
   ioStd?: Located;
   /** `-DIRECTION` as written (INPUT, OUTPUT, INOUT), lower case. */
   direction?: string;
+  /** Where the `-DIRECTION` value is. */
+  directionAt?: Located;
   /** The whole command, for messages that are about the command. */
   command: { start: number; end: number };
 }
@@ -90,6 +92,7 @@ export function readPdc(file: string, text: string): PdcModel {
         pin: located(f.get("pin_name")),
         ioStd: located(f.get("io_std") ?? f.get("iostd")),
         direction: located(f.get("direction"))?.value.toLowerCase(),
+        directionAt: located(f.get("direction")),
         command: { start: c.start, end: c.end },
       });
     } else if (name === "set_iobank") {
@@ -142,7 +145,10 @@ export type ConstraintRule =
   | "diff-no-pair"
   | "diff-n-pin"
   | "diff-partner-used"
-  | "clock-pin";
+  | "clock-pin"
+  | "netlist-object-not-found"
+  | "direction-value"
+  | "direction-mismatch";
 
 export interface ConstraintIssue {
   file: string;
@@ -159,20 +165,107 @@ export interface ConstraintInputs {
   ioStdKinds?: IoStdKinds;
   /** Ports the SDC files declare as clocks, with the file that says so. */
   clockPorts?: Map<string, string>;
-  /** Port directions from the root module (bus bits by their bus name); -DIRECTION wins. */
+  /** Port directions from the root module (bus bits by their bus name); these win over -DIRECTION. */
   portDirections?: Map<string, string>;
+  /** The root module's name, for messages. */
+  top?: string;
 }
 
 /**
- * Whether a port drives its pin (output or inout): -DIRECTION, else the root module's port. Unknown
- * counts as not driving, so the bank-voltage rule never guesses.
+ * The -DIRECTION values Libero writes. It picks them from the synthesized I/O buffer: an HDL inout
+ * that is only driven comes out OUTPUT. On reading, Libero 2026.1 ignores the value: any value, or
+ * one that contradicts the port, passes check_pdc_constraints and Place and Route (spike notes).
+ */
+export const PDC_DIRECTIONS = ["INPUT", "OUTPUT", "INOUT"] as const;
+
+/** A port's direction in the root module, by bit or by bus name. */
+export function hdlDirection(a: IoAssignment, portDirections?: Map<string, string>): string | undefined {
+  return (
+    portDirections?.get(a.port.value) ?? portDirections?.get(a.port.value.replace(/\[.*$/, ""))
+  )?.toLowerCase();
+}
+
+/**
+ * Whether a port drives its pin (output or inout). The root module decides, since Libero takes
+ * directions from the netlist; -DIRECTION (a valid one) only narrows an HDL inout (an inout read
+ * and never driven is an INPUT) or stands in when the module is unknown. Unknown counts as not
+ * driving, so the bank-voltage rule never guesses.
  */
 export function drivesPin(a: IoAssignment, portDirections?: Map<string, string>): boolean {
-  const d =
-    a.direction ??
-    portDirections?.get(a.port.value) ??
-    portDirections?.get(a.port.value.replace(/\[.*$/, ""));
+  const hdl = hdlDirection(a, portDirections);
+  const pdc =
+    a.direction && PDC_DIRECTIONS.includes(a.direction.toUpperCase() as never) ? a.direction : undefined;
+  const d = hdl === "input" || hdl === "output" ? hdl : (pdc ?? hdl);
   return d !== undefined && /^(output|inout)$/i.test(d);
+}
+
+/** -DIRECTION values each HDL direction can come out as (an inout may be only read or driven). */
+export const DIRECTIONS_FOR: Record<string, string[]> = {
+  input: ["INPUT"],
+  output: ["OUTPUT"],
+  inout: ["INOUT", "OUTPUT", "INPUT"],
+};
+
+/** Plain edit distance, for "did you mean". */
+function distance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) {
+    d[0]![j] = j;
+  }
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i]![j] = Math.min(
+        d[i - 1]![j]! + 1,
+        d[i]![j - 1]! + 1,
+        d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+  }
+  return d[a.length]![b.length]!;
+}
+
+/**
+ * -DIRECTION problems (warnings: Libero itself accepts anything here): a value Libero never writes
+ * (rule direction-value), and a value the root module's port cannot have (direction-mismatch).
+ * Needs no device database.
+ */
+export function checkDirections(
+  pdc: PdcModel[],
+  portDirections?: Map<string, string>,
+  top?: string,
+): ConstraintIssue[] {
+  const out: ConstraintIssue[] = [];
+  for (const a of pdc.flatMap((m) => m.io)) {
+    const at = a.directionAt;
+    if (!at) {
+      continue;
+    }
+    const v = at.value.trim().toUpperCase();
+    const where = { file: a.file, start: at.start, end: at.end, severity: "warning" as const };
+    if (!PDC_DIRECTIONS.includes(v as never)) {
+      const near = PDC_DIRECTIONS.map((d) => ({ d, n: distance(v, d) })).sort((x, y) => x.n - y.n)[0]!;
+      out.push({
+        ...where,
+        rule: "direction-value",
+        message:
+          `-DIRECTION ${at.value} is not INPUT, OUTPUT or INOUT` +
+          (near.n <= 2 ? ` (did you mean ${near.d}?)` : "") +
+          ". Libero does not check it.",
+      });
+      continue;
+    }
+    const hdl = hdlDirection(a, portDirections);
+    if (hdl && DIRECTIONS_FOR[hdl] && !DIRECTIONS_FOR[hdl]!.includes(v)) {
+      out.push({
+        ...where,
+        rule: "direction-mismatch",
+        message:
+          `-DIRECTION ${at.value}, but ${a.port.value} is an ${hdl} of ${top ?? "the root module"}. ` +
+          "Libero uses the design's direction and ignores this one.",
+      });
+    }
+  }
+  return out;
 }
 
 const baseName = (f: string) => f.replace(/^.*[\\/]/, "");
@@ -367,5 +460,6 @@ export function checkConstraints(input: ConstraintInputs): ConstraintIssue[] {
       }
     }
   }
+  out.push(...checkDirections(input.pdc, input.portDirections, input.top));
   return out;
 }

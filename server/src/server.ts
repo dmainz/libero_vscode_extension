@@ -80,6 +80,8 @@ export function startServer(): void {
   });
   connection.onNotification(HDL_CHANGED_NOTIFICATION, (p: { file?: string }) => {
     hdl.invalidate(p?.file);
+    // An HDL change can make the synthesized netlist stale.
+    schedule();
   });
   connection.onNotification(TCL_SCHEMA_NOTIFICATION, (p: TclSchemaParams) => {
     tcl.setSchema(p.schema, p.projectDir);

@@ -64,12 +64,15 @@ as the backend; the Libero project (its `.prjx` and folders) stays the source of
   help (PDC from its PolarFire PDC chapter, SDC from SmartTime). In PDC, `set_io -port_name` offers
   the root module's unassigned ports, `-pin_name` the user I/O pins no PDC file uses yet (hover shows
   a pin's function, bank, pair and clock roles), and `-io_std` the standards the pin's bank allows (at
-  the bank's voltage for outputs); `set_iobank` offers banks and voltages. In SDC, `get_ports` offers the ports and
-  `get_clocks` the clocks. Problems, checked across the project's PDC files: a pin used twice, a pin
+  the bank's voltage for outputs); `set_iobank` offers banks and voltages. In SDC, `get_ports` offers the ports,
+  `get_clocks` the clocks, and `get_cells`, `get_pins` and `get_nets` the synthesized netlist's
+  names one hierarchy level at a time; names the netlist lacks are flagged while it is newer than
+  the HDL. Problems, checked across the project's PDC files: a pin used twice, a pin
   the package does not have, outputs in one bank that need different bank voltages (inputs
   may differ), a
   differential standard without its pair partner, and a clock (from `create_clock` in the SDC files)
-  on a pin that is not a clock input. Needs the device database (M3).
+  on a pin that is not a clock input, and a `-DIRECTION` that is not `INPUT`, `OUTPUT` or `INOUT` or
+  that contradicts the root module (Libero ignores the value; the design's direction counts). Needs the device database (M3).
 
 ## Settings
 

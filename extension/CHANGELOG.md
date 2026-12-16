@@ -9,6 +9,13 @@
   pin hover. Problems across the project's PDC files: duplicate pin, pin not in package, VCCI
   conflict between outputs in a bank, differential standard without its pair partner, clock on a non-clock pin.
   The language server now publishes the device fit problems M3 published from the extension.
+  SDC get_cells, get_pins and get_nets from the synthesized netlist (synthesis/<root>.vm): completion
+  by hierarchy level, and a warning for names it lacks, written as Libero's SDC check expects
+  (inst/PIN, primitives only, nets by bit). Not checked while the netlist is older than the HDL;
+  synthesis-only SDC files are skipped.
+  -DIRECTION: completion of INPUT, OUTPUT and INOUT, and warnings for other values and for values
+  that contradict the root module. Port directions now come from the root module first, since
+  Libero ignores -DIRECTION when reading (checked with Place and Route).
 
 - M5 (in progress): Libero Tcl. Command table built at run time from the installed help (every
   dialect) and Libero's `dump_tcl_support` on a throwaway project (project dialect), cached per
