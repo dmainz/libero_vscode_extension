@@ -26,7 +26,13 @@ In VS Code, **Run Extension on project0 fixture** (F5) opens a development host 
 
 ## Status
 
-M0 (foundations) and M1 (edit and build an existing project) are implemented. M2 (programming) is
-implemented but only tested without a board. M3 (device service) and M4 (HDL completion) are implemented; M5 (Libero-aware Tcl) is implemented; M6 (constraints) is in progress. Spike notes:
-[M0](docs/spikes/M0-project-settings.md) (reading projects), [M1](docs/spikes/M1-batch-jobs.md) (batch jobs,
-open sessions, killed jobs, file management), [M2](docs/spikes/M2-programming.md) (FlashPro Express), [M3](docs/spikes/M3-device-data.md) (device data), [M4](docs/spikes/M4-hdl-macros.md) (macros and components), [M5](docs/spikes/M5-libero-tcl.md) (Tcl commands), [M6](docs/spikes/M6-constraints.md) (constraints).
+M0 to M7 are implemented: project view and builds, programming (tested only without a board),
+device database, HDL completion, Libero Tcl, PDC and SDC constraints, and build reports. M8
+(release) is in progress; the extension is not published. The user-facing README, with setup,
+supported versions and known limits, is [extension/README.md](extension/README.md).
+
+Spike notes: [M0](docs/spikes/M0-project-settings.md) (reading projects), [M1](docs/spikes/M1-batch-jobs.md)
+(batch jobs, open sessions, killed jobs, file management), [M2](docs/spikes/M2-programming.md) (FlashPro
+Express), [M3](docs/spikes/M3-device-data.md) (device data), [M4](docs/spikes/M4-hdl-macros.md) (macros and
+components), [M5](docs/spikes/M5-libero-tcl.md) (Tcl commands), [M6](docs/spikes/M6-constraints.md)
+(constraints), [M7](docs/spikes/M7-reports.md) (reports).

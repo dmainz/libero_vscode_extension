@@ -2,6 +2,9 @@
 
 ## 0.0.1 (unreleased)
 
+- M8 (in progress): README rewritten for users: setup steps, supported Libero versions, platforms and
+  families, known limits, and every setting. Not published.
+
 - M7 (in progress): build reports. Reads the compile resource report and Verify Timing's setup,
   hold and violations reports from designer/<root>/ (XML from batch builds, HTML from the GUI) and
   Synplify and Place and Route warning counts. A Reports view (utilization, worst slack per clock,
