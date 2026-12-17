@@ -2,6 +2,12 @@
 
 ## 0.0.1 (unreleased)
 
+- M9 (in progress): new projects. **New Project** picks a device from the install's part tables
+  (family, die, package, speed, range with license tier, core voltage), the workspace files to link
+  or import, the HDL language and root module, writes `create_<name>.tcl` and runs it.
+  **Recreate Project from Script** rebuilds the project from that script; **Change Device** runs
+  `set_device` on the open project.
+
 - M8 (in progress): README rewritten for users: setup steps, supported Libero versions, platforms and
   families, known limits, and every setting. Not published.
 

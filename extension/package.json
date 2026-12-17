@@ -123,7 +123,7 @@
     "viewsWelcome": [
       {
         "view": "libero.project",
-        "contents": "No Libero project (.prjx) found in this workspace.\n[Refresh](command:libero.refreshProject)",
+        "contents": "No Libero project (.prjx) found in this workspace.\n[New Project…](command:libero.newProject)\n[Refresh](command:libero.refreshProject)",
         "when": "!libero.hasProject"
       },
       {
@@ -144,6 +144,22 @@
         "title": "Reload Project",
         "category": "Libero",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "libero.newProject",
+        "title": "New Project…",
+        "category": "Libero",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "libero.recreateProject",
+        "title": "Recreate Project from Script…",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.changeDevice",
+        "title": "Change Device…",
+        "category": "Libero"
       },
       {
         "command": "libero.showInstall",
@@ -414,6 +430,11 @@
           "command": "libero.refreshReports",
           "when": "view == libero.reports",
           "group": "navigation@2"
+        },
+        {
+          "command": "libero.newProject",
+          "when": "view == libero.project && !libero.jobRunning",
+          "group": "3_libero@9"
         }
       ],
       "commandPalette": [
@@ -500,6 +521,18 @@
         {
           "command": "libero.goToTimingPin",
           "when": "false"
+        },
+        {
+          "command": "libero.newProject",
+          "when": "!libero.jobRunning"
+        },
+        {
+          "command": "libero.recreateProject",
+          "when": "!libero.jobRunning"
+        },
+        {
+          "command": "libero.changeDevice",
+          "when": "libero.hasProject && !libero.jobRunning"
         }
       ],
       "view/item/context": [
@@ -529,6 +562,11 @@
           "command": "libero.addExistingFile",
           "when": "libero.hasProject && !explorerResourceIsFolder && resourceExtname =~ /^\\.(v|sv|vh|svh|vhd|vhdl|sdc|pdc|ndc|fdc)$/",
           "group": "7_libero@1"
+        },
+        {
+          "command": "libero.recreateProject",
+          "when": "!libero.jobRunning && !explorerResourceIsFolder && resourceFilename =~ /^create_.*\\.tcl$/",
+          "group": "7_libero@2"
         }
       ]
     },

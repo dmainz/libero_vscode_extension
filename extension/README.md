@@ -45,6 +45,16 @@ download.
 
 ## Features
 
+- **New Project**: **Libero: New Project…** picks the device the way Libero's New Project wizard
+  does (family, die, package, speed grade, temperature range, core voltage; each range shows the
+  license tier it needs), then the workspace's sources and constraints to link or import, the HDL
+  language and the root module. It writes `create_<name>.tcl` next to them and runs it to create the
+  project in `build/<name>/`. Keep the script in version control and leave `build/` out (the
+  extension offers to add it to `.gitignore`); **Libero: Recreate Project from Script…** deletes the
+  project folder, after asking, and builds it again from the script. You can also run the script
+  yourself with `libero script:create_<name>.tcl`.
+- **Change Device…** changes die, package, speed grade, range or core voltage of the open project
+  (not its family) through Libero's `set_device`.
 - **Project view**: device, files, constraint associations, components, and a check that the
   project's Libero version matches your install.
 - **Build**: Synthesize, Place and Route, Verify Timing, Generate FPGA Array Data, Generate
@@ -106,6 +116,11 @@ download.
 - **Libero must be closed on the project** while a job runs; the extension checks and refuses.
 - **Configurators and SmartDesign stay in the Libero GUI.** Use **Open in Libero**; regenerated
   components are picked up when you come back.
+- **Project scripts do not include components** configured in the GUI after the project was
+  created; they live in the project folder. Export them to Tcl from Libero and `source` that from
+  the script if the project must be rebuilt with them.
+- **New projects can use only parts your license covers.** Libero refuses others with "Unable to
+  select die".
 - **Programming has been tested only without a board connected** (no programmer found).
 - **Floorplan PDC commands** (`define_region`, `move_region`, ...) are completed but their
   coordinates are not checked against the die.

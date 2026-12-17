@@ -20,6 +20,9 @@ suite("Libero extension (workspace: fixtures/2026.1/project0)", () => {
       "libero.refreshProject",
       "libero.showInstall",
       "libero.openProjectFile",
+      "libero.newProject",
+      "libero.recreateProject",
+      "libero.changeDevice",
     ]) {
       assert.ok(all.includes(c), `missing command ${c}`);
     }
