@@ -40,3 +40,5 @@ export * from "./reports/timing";
 export * from "./reports/utilization";
 export * from "./reports/buildReports";
 export * from "./reports/pathSource";
+export * from "./device/catalog";
+export * from "./project/newProject";

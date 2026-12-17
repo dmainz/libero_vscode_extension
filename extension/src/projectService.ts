@@ -80,6 +80,12 @@ export class ProjectService implements vscode.Disposable {
     }
   }
 
+  /** Re-scan the workspace and make `prjx` the active project (e.g. one just created). */
+  async select(prjx: string): Promise<void> {
+    await this.context.workspaceState.update(ACTIVE_KEY, prjx);
+    await this.refresh();
+  }
+
   private async findInstall(): Promise<LiberoInstall | undefined> {
     const setting = vscode.workspace.getConfiguration("libero").get<string>("installPath") || undefined;
     const install = await discoverInstall(setting);

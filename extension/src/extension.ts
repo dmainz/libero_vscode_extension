@@ -8,6 +8,7 @@ import { ProjectTreeProvider } from "./projectTree";
 import { LiberoTaskProvider, TASK_TYPE } from "./tasks";
 import { TclSchemaService } from "./tclSchemaService";
 import { ConstraintService } from "./constraintService";
+import { NewProjectCommands } from "./newProject";
 import { BuildSummaryPanel, ReportService, ReportStatus, ReportTreeProvider } from "./reportService";
 
 export interface LiberoApi {
@@ -80,6 +81,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
       }
     }),
     ...registerCommands(service, jobs),
+    ...new NewProjectCommands(service, jobs).register(),
     vscode.commands.registerCommand("libero.rebuildDeviceDatabase", () => devices.build(true)),
     vscode.commands.registerCommand("libero.rebuildTclSchema", () => tcl.rebuild(true)),
     vscode.tasks.registerTaskProvider(TASK_TYPE, new LiberoTaskProvider(service, jobs)),
