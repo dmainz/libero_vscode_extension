@@ -1,3 +1,6 @@
+import { promises as fs } from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   checkProjectName,
@@ -10,6 +13,7 @@ import {
   parseSysDefs,
   partSummary,
   pdcKind,
+  readCatalog,
   scriptProject,
   voltagesFor,
   type DeviceCatalog,
@@ -156,5 +160,35 @@ describe("new project helpers", () => {
     expect(scriptProject("/w/a.tcl", "new_project -name a\n")).toBeUndefined();
     expect(scriptProject("/w/a.tcl", 'puts "liberoext-project: x.prjx"\n')).toBeUndefined();
     expect(scriptProject("/w/a.tcl", "# liberoext-project:\n")).toBeUndefined();
+  });
+});
+
+describe("readCatalog", () => {
+  // A made-up part in a family the picker keeps.
+  const table = `Part Number,Family,Die,Package,Speed Grades,Range,License\nZZ1-PK1E,PolarFire,ZZ1,PK1,STD,EXT,Base\n`;
+
+  async function install(layout: string[]): Promise<string> {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "catalog-"));
+    const data = path.join(root, ...layout, "Designer", "data");
+    await fs.mkdir(path.join(data, "sprp"), { recursive: true });
+    await fs.writeFile(path.join(data, "sprp", "zz_pTab_sprp.csv"), table);
+    await fs.writeFile(path.join(data, "sysvr.def"), "data ZZ1_INT 'PA9ZZ1'\n");
+    return root;
+  }
+
+  it("finds the tables under Libero_SoC/Designer below the install root", async () => {
+    const c = await readCatalog(await install(["Libero_SoC"]));
+    expect(c.parts.map((p) => p.part)).toEqual(["ZZ1-PK1E"]);
+    expect(c.defs.get("ZZ1_INT")).toBe("PA9ZZ1");
+  });
+
+  it("finds the tables under Designer directly below the root", async () => {
+    const c = await readCatalog(await install([]));
+    expect(c.parts.map((p) => p.part)).toEqual(["ZZ1-PK1E"]);
+  });
+
+  it("names both places when neither has the tables", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "catalog-"));
+    await expect(readCatalog(root)).rejects.toThrow(/Libero_SoC.*Designer.*sprp.* or .*Designer.*sprp/);
   });
 });

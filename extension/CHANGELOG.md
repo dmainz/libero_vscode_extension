@@ -8,6 +8,12 @@
   **Recreate Project from Script** rebuilds the project from that script; **Change Device** runs
   `set_device` on the open project.
 
+- M9 fixes: the device list is found below the install root's `Libero_SoC/` folder; temperature
+  ranges are named (Industrial, Military, …) with the license tier the parts need; the Libero
+  Project view's header names the active project; **Open in Libero** starts the GUI through the
+  systemd user manager on Linux, so the desktop gives it its own dock icon instead of VS Code's.
+  New extension icon (PNG) and sidebar icon (SVG).
+
 - M8 (in progress): README rewritten for users: setup steps, supported Libero versions, platforms and
   families, known limits, and every setting. Not published.
 

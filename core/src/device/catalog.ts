@@ -114,15 +114,35 @@ export function parseSysDefs(text: string): Map<string, string> {
   return defs;
 }
 
-export function catalogFiles(installRoot: string): { partDir: string; defs: string } {
-  const data = path.join(installRoot, "Designer", "data");
-  return { partDir: path.join(data, "sprp"), defs: path.join(data, "sysvr.def") };
+/**
+ * Where the part tables and sysvr.def live. The install root (the folder holding
+ * LiberoConfig.txt) keeps them under Libero_SoC/Designer/data; older or flattened
+ * layouts have Designer/data directly below the root.
+ */
+export function catalogFiles(installRoot: string): { partDir: string; defs: string }[] {
+  return [path.join(installRoot, "Libero_SoC"), installRoot].map((base) => {
+    const data = path.join(base, "Designer", "data");
+    return { partDir: path.join(data, "sprp"), defs: path.join(data, "sysvr.def") };
+  });
 }
 
 /** Reads every part table and sysvr.def; keeps the families in NEW_PROJECT_FAMILIES. */
 export async function readCatalog(installRoot: string): Promise<DeviceCatalog> {
-  const files = catalogFiles(installRoot);
-  const names = (await fs.readdir(files.partDir)).filter((n) => n.endsWith("_pTab_sprp.csv")).sort();
+  const candidates = catalogFiles(installRoot);
+  let files: { partDir: string; defs: string } | undefined;
+  let names: string[] = [];
+  for (const c of candidates) {
+    try {
+      names = (await fs.readdir(c.partDir)).filter((n) => n.endsWith("_pTab_sprp.csv")).sort();
+      files = c;
+      break;
+    } catch {
+      // Try the next layout.
+    }
+  }
+  if (!files) {
+    throw new Error(`no part tables in ${candidates.map((c) => c.partDir).join(" or ")}`);
+  }
   const parts: CatalogPart[] = [];
   for (const n of names) {
     parts.push(...parsePartTable(await fs.readFile(path.join(files.partDir, n), "utf8")));

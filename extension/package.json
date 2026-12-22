@@ -6,6 +6,7 @@
   "publisher": "libero-vscode",
   "private": true,
   "license": "UNLICENSED",
+  "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.96.2"
   },
@@ -104,7 +105,7 @@
         {
           "id": "libero",
           "title": "Libero",
-          "icon": "media/libero.svg"
+          "icon": "media/fpga.svg"
         }
       ]
     },

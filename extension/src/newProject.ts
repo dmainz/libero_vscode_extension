@@ -163,6 +163,22 @@ function queryUpTo(chosen: Record<DeviceField, string>, step: number): PartQuery
   return q;
 }
 
+/** Plain names of the part tables' Range codes (set_device help: COM, IND, MIL). */
+const RANGE_NAMES: Record<string, string> = {
+  COM: "Commercial",
+  EXT: "Extended commercial",
+  IND: "Industrial",
+  MIL: "Military",
+  TGRADE1: "Temperature grade 1",
+  TGRADE2: "Temperature grade 2",
+};
+
+/** Libero license tiers, lowest first. */
+function tierRank(tier: string): number {
+  const i = ["base", "vista", "summit"].indexOf(tier.toLowerCase());
+  return i < 0 ? 99 : i;
+}
+
 function describe(
   catalog: DeviceCatalog,
   field: DeviceField,
@@ -181,8 +197,19 @@ function describe(
     return { description: partSummary(p) };
   }
   if (field === "range") {
-    const tiers = [...new Set(parts.map((x) => x.license).filter(Boolean))];
-    return tiers.length > 0 ? { description: `license: ${tiers.join(" / ")}` } : {};
+    // The part table's License column is the Libero license tier a part needs.
+    const tiers = [...new Set(parts.map((x) => x.license).filter(Boolean))].sort(
+      (a, b) => tierRank(a) - tierRank(b),
+    );
+    const name = RANGE_NAMES[value.toUpperCase()];
+    const needs =
+      tiers.length === 0
+        ? undefined
+        : tiers.length === 1
+          ? `needs a ${tiers[0]} license`
+          : `needs a ${tiers.join(" or ")} license, by part`;
+    const description = [name, needs].filter(Boolean).join(" · ");
+    return description ? { description } : {};
   }
   return {};
 }
