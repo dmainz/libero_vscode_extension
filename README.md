@@ -31,11 +31,14 @@ In VS Code, **Run Extension on project0 fixture** (F5) opens a development host 
 
 ## Status
 
-M0 to M7 are implemented: project view and builds, programming (tested only without a board),
-device database, HDL completion, Libero Tcl, PDC and SDC constraints, and build reports. M8
-(release) is in progress; the extension is not published. M9 (new projects from a script kept in
-the repository) is in progress. The user-facing README, with setup,
-supported versions and known limits, is [extension/README.md](extension/README.md).
+M0 to M7 and M9 are implemented: project view and builds, programming (tested only without a
+board), device database, HDL completion, Libero Tcl, PDC and SDC constraints, build reports, and new
+projects from a script kept in the repository (New Project, Recreate Project from Script, Change
+Device). M8 (release) is in progress: the user-facing README is done, and the extension is not
+published. Still open: checks in the Libero GUI for M4, M6, M7 and M9, programming a real board
+(M2), device-dependent Tcl values, and floorplan coordinate ranges (Libero gives no batch report of
+the fabric size). The user-facing README, with setup, supported versions and known limits, is
+[extension/README.md](extension/README.md).
 
 Spike notes: [M0](docs/spikes/M0-project-settings.md) (reading projects), [M1](docs/spikes/M1-batch-jobs.md)
 (batch jobs, open sessions, killed jobs, file management), [M2](docs/spikes/M2-programming.md) (FlashPro
