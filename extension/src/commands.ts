@@ -26,9 +26,15 @@ import {
   type FlowStepId,
   type LiberoProject,
   type ProjectFile,
+  applicationDirs,
+  findDesktopId,
+  guiCommand,
+  guiEnv,
+  guiPassEnv,
 } from "@libero/core";
 import { spawn } from "node:child_process";
 import { promises as fs } from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { JobRunner } from "./jobRunner";
@@ -328,20 +334,51 @@ export function registerCommands(service: ProjectService, jobs: JobRunner): vsco
         );
         return;
       }
-      const env = { ...process.env };
+      const env = guiEnv(process.env);
       const license = vscode.workspace.getConfiguration("libero").get<string>("licenseFile");
       if (license) {
         env.LM_LICENSE_FILE = license;
       }
       // Not in the Tcl reference; confirmed with 2026.1 (docs/spikes/M1-batch-jobs.md).
-      const child = spawn(install.libero, [p.prjxPath], {
-        cwd: p.projectDir,
-        env,
-        detached: true,
-        stdio: "ignore",
-      });
-      child.on("error", (e) => void vscode.window.showErrorMessage(`Could not start Libero: ${e.message}`));
-      child.unref();
+      const direct = () => {
+        const child = spawn(install.libero, [p.prjxPath], {
+          cwd: p.projectDir,
+          env,
+          detached: true,
+          stdio: "ignore",
+        });
+        child.on("error", (e) => void vscode.window.showErrorMessage(`Could not start Libero: ${e.message}`));
+        child.unref();
+      };
+      // On Linux the systemd user manager starts the GUI, so the desktop does not file its
+      // window under VS Code's dock icon (see core/src/libero/guiLaunch.ts).
+      const systemdRun = process.platform === "linux" ? await onPath("systemd-run") : undefined;
+      if (systemdRun) {
+        const cmd = guiCommand(install.libero, [p.prjxPath], {
+          systemdRun,
+          desktopId: await findDesktopId(install.libero, applicationDirs(process.env, os.homedir())),
+          unique: `${process.pid}${Date.now()}`,
+          cwd: p.projectDir,
+          setenv: guiPassEnv(env),
+        });
+        // If systemd-run cannot start the service, start the GUI directly (once).
+        let fellBack = false;
+        const fallBack = () => {
+          if (!fellBack) {
+            fellBack = true;
+            direct();
+          }
+        };
+        const launcher = spawn(cmd.command, cmd.args, { env, stdio: "ignore" });
+        launcher.on("error", fallBack);
+        launcher.on("exit", (code) => {
+          if (code !== 0) {
+            fallBack();
+          }
+        });
+      } else {
+        direct();
+      }
       void vscode.window.setStatusBarMessage(`Opening ${p.name} in Libero…`, 5000);
     }),
 
@@ -553,4 +590,18 @@ async function saveIfDirty(file: string) {
   if (doc?.isDirty) {
     await doc.save();
   }
+}
+
+/** Absolute path of an executable on PATH, if any. */
+async function onPath(name: string): Promise<string | undefined> {
+  for (const dir of (process.env.PATH ?? "").split(path.delimiter).filter(Boolean)) {
+    const candidate = path.join(dir, name);
+    try {
+      await fs.access(candidate, fs.constants.X_OK);
+      return candidate;
+    } catch {
+      // Not here.
+    }
+  }
+  return undefined;
 }

@@ -14,6 +14,7 @@ export * from "./libero/flow";
 export * from "./libero/projectJobs";
 export * from "./libero/guard";
 export * from "./libero/program";
+export * from "./libero/guiLaunch";
 export * from "./device/reports";
 export * from "./device/ioStandards";
 export * from "./device/database";

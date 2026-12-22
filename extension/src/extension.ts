@@ -1,3 +1,4 @@
+import * as path from "node:path";
 import * as vscode from "vscode";
 import { registerCommands } from "./commands";
 import { DeviceService } from "./deviceService";
@@ -85,7 +86,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
     vscode.commands.registerCommand("libero.rebuildDeviceDatabase", () => devices.build(true)),
     vscode.commands.registerCommand("libero.rebuildTclSchema", () => tcl.rebuild(true)),
     vscode.tasks.registerTaskProvider(TASK_TYPE, new LiberoTaskProvider(service, jobs)),
-    vscode.window.registerTreeDataProvider("libero.project", tree),
+    projectView(service, tree),
     vscode.commands.registerCommand("libero.showSetup", () => showSetup()),
     vscode.commands.registerCommand("libero.installSlangServer", () => hdl.installSlangServer()),
     vscode.commands.registerCommand("libero.refreshProject", () => service.refresh()),
@@ -134,3 +135,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<Libero
 }
 
 export function deactivate() {}
+
+/**
+ * The Libero Project view, headed by the active project's name ("project1", or
+ * "project1 — build/project1" when the workspace holds several), so a switch shows.
+ */
+function projectView(service: ProjectService, tree: ProjectTreeProvider): vscode.Disposable {
+  const view = vscode.window.createTreeView("libero.project", { treeDataProvider: tree });
+  const show = () => {
+    const prjx = service.state.project?.prjxPath;
+    if (!prjx) {
+      view.description = undefined;
+      return;
+    }
+    const name = path.basename(prjx, ".prjx");
+    const dir = vscode.workspace.asRelativePath(path.dirname(prjx), false);
+    view.description =
+      service.state.candidates.length > 1 && dir !== path.dirname(prjx) && dir !== "" && dir !== "."
+        ? `${name} — ${dir}`
+        : name;
+  };
+  show();
+  const sub = service.onDidChange(show);
+  return vscode.Disposable.from(view, sub);
+}

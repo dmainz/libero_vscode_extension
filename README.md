@@ -3,6 +3,11 @@
 A VS Code extension for Microchip Libero SoC projects. Libero runs headless as the backend; the Libero
 project is the source of truth and is changed only through generated Libero Tcl jobs.
 
+> **Not sanctioned by Microchip.** This is an independent project. It is not made, endorsed or
+> supported by Microchip Technology Inc. Libero, PolarFire, SmartFusion, IGLOO, RTG4 and FlashPro are
+> Microchip's names for their products. No Microchip files or documentation are included in this
+> repository; the extension reads them from your own licensed Libero install at run time.
+
 | Package                           | What it is                                                                                                |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `core/`                           | Editor-free logic: project model, install discovery, jobs, device data, HDL parsing. No `vscode` imports. |
