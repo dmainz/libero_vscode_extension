@@ -45,14 +45,18 @@ download.
 
 ## Features
 
-- **New Project**: **Libero: New Project…** picks the device the way Libero's New Project wizard
-  does (family, die, package, speed grade, temperature range, core voltage; each range shows the
-  license tier it needs), then the workspace's sources and constraints to link or import, the HDL
-  language and the root module. It writes `create_<name>.tcl` next to them and runs it to create the
-  project in `build/<name>/`. Keep the script in version control and leave `build/` out (the
-  extension offers to add it to `.gitignore`); **Libero: Recreate Project from Script…** deletes the
-  project folder, after asking, and builds it again from the script. You can also run the script
-  yourself with `libero script:create_<name>.tcl`.
+- **New Project**: **Libero: New Project…** asks for the project name and where it goes, then
+  picks the device the way Libero's New Project wizard does (family, die, package, speed grade,
+  temperature range, core voltage; each range shows the license tier it needs), the folder's
+  sources and constraints to link or import, the HDL language and the root module. It writes
+  `create_<name>.tcl` in the chosen folder and runs it to create the project in `build/<name>/`
+  there. The folder can be a new one, `<name>/` in a place you choose (the project starts with no
+  files), a workspace folder, or another existing folder; set `libero.newProject.folder` to always
+  use a new folder in one place and skip the question. A project created outside the workspace is
+  offered for opening. Keep the script in version control and leave `build/` out (the extension
+  offers to add it to `.gitignore`); **Libero: Recreate Project from Script…** deletes the project
+  folder, after asking, and builds it again from the script. You can also run the script yourself
+  with `libero script:create_<name>.tcl`.
 - **Change Device…** changes die, package, speed grade, range or core voltage of the open project
   (not its family) through Libero's `set_device`.
 - **Project view**: device, files, constraint associations, components, and a check that the
@@ -64,6 +68,8 @@ download.
 - **Project edits**: new or existing files (imported or linked, as the project does), remove,
   rename, set the root module, and attach constraint files to Synthesis, Place and Route or Timing
   Verification. Every change is a generated Libero Tcl job; the `.prjx` is never written directly.
+  Right-click an HDL file (Explorer, editor or Project view) for **Check HDL File** (Libero's
+  `check_hdl`; errors go to Problems) and **Set as Root Module**.
 - **Safety**: jobs refuse to run while the Libero GUI has the project open, and ask before
   converting a project saved by an older Libero (with a backup archive first).
 - **Open in Libero** opens the GUI on the project, for the configurators and SmartDesign.
@@ -142,6 +148,7 @@ download.
 | `libero.licenseFile`                      | `LM_LICENSE_FILE` for Libero runs, e.g. `1702@licenseserver`. Empty: inherit VS Code's environment.     |
 | `libero.export.formats`                   | Programming file formats (default STP, PPD).                                                            |
 | `libero.export.trustedFacilityComponents` | Components in the exported programming file (default FABRIC, SNVM).                                     |
+| `libero.newProject.folder`                | Folder for new projects (each in its own `<name>/`). Empty: New Project asks where.                     |
 | `libero.deviceDatabase.autoBuild`         | Build the device database when the device has none yet (default on).                                    |
 | `libero.program.programmer`               | FlashPro programmer id. Empty: the only connected programmer; stops if several are connected.           |
 | `libero.hdl.writeServerConfigs`           | Write `.slang/server.json` and `vhdl_ls.toml` so the HDL servers know the family's macros (default on). |

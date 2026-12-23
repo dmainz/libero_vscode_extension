@@ -231,3 +231,31 @@ function multiLine(cmd: string, args: Array<[string, string]>): string {
 function toSlash(p: string): string {
   return p.replace(/\\/g, "/");
 }
+
+/**
+ * The folder the `libero.newProject.folder` setting names, as an absolute path: `~` is the
+ * home folder, `${workspaceFolder}` the first workspace folder, and a relative path is taken
+ * from the first workspace folder. Undefined when empty, or relative with no workspace open.
+ */
+export function resolveFolderSetting(
+  value: string | undefined,
+  context: { home: string; workspaceFolder?: string },
+): string | undefined {
+  let v = (value ?? "").trim();
+  if (!v) {
+    return undefined;
+  }
+  if (v.includes("${workspaceFolder}")) {
+    if (!context.workspaceFolder) {
+      return undefined;
+    }
+    v = v.split("${workspaceFolder}").join(context.workspaceFolder);
+  }
+  if (v === "~" || v.startsWith("~/") || v.startsWith("~\\")) {
+    v = path.join(context.home, v.slice(1));
+  }
+  if (path.isAbsolute(v)) {
+    return path.normalize(v);
+  }
+  return context.workspaceFolder ? path.join(context.workspaceFolder, v) : undefined;
+}
