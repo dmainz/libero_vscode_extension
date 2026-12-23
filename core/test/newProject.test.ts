@@ -14,6 +14,7 @@ import {
   partSummary,
   pdcKind,
   readCatalog,
+  resolveFolderSetting,
   scriptProject,
   voltagesFor,
   type DeviceCatalog,
@@ -190,5 +191,24 @@ describe("readCatalog", () => {
   it("names both places when neither has the tables", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "catalog-"));
     await expect(readCatalog(root)).rejects.toThrow(/Libero_SoC.*Designer.*sprp.* or .*Designer.*sprp/);
+  });
+});
+
+describe("resolveFolderSetting", () => {
+  const ctx = { home: "/home/u", workspaceFolder: "/work/repo" };
+  it("expands ~ and ${workspaceFolder} and keeps absolute paths", () => {
+    expect(resolveFolderSetting("~/fpga", ctx)).toBe("/home/u/fpga");
+    expect(resolveFolderSetting("~", ctx)).toBe("/home/u");
+    expect(resolveFolderSetting("${workspaceFolder}/../designs", ctx)).toBe("/work/designs");
+    expect(resolveFolderSetting(" /data/fpga/ ", ctx)).toBe("/data/fpga/");
+  });
+  it("takes a relative path from the first workspace folder", () => {
+    expect(resolveFolderSetting("designs", ctx)).toBe("/work/repo/designs");
+  });
+  it("gives nothing for an empty value or with no workspace to resolve against", () => {
+    expect(resolveFolderSetting("", ctx)).toBeUndefined();
+    expect(resolveFolderSetting(undefined, ctx)).toBeUndefined();
+    expect(resolveFolderSetting("designs", { home: "/home/u" })).toBeUndefined();
+    expect(resolveFolderSetting("${workspaceFolder}/x", { home: "/home/u" })).toBeUndefined();
   });
 });

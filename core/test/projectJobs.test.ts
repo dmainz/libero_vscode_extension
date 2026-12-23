@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildProject, canImport, kindForFile, preferredOrigin, renamedPath, renameFileJob } from "../src";
+import {
+  buildProject,
+  canImport,
+  kindForFile,
+  preferredOrigin,
+  renamedPath,
+  renameFileJob,
+  rootChoicesForFile,
+} from "../src";
 import { fixture } from "./fixtures";
 
 const load = (dir: string) =>
@@ -31,5 +39,24 @@ describe("project job helpers", () => {
     const top = p.files.find((f) => f.rawPath === "<project>/hdl/top.v")!;
     expect(() => renameFileJob(p, top, "sub/x.v")).toThrow(/file name/);
     expect(renamedPath(top, "x.v")).toBe(path.join("/w", "project0-linked", "hdl", "x.v"));
+  });
+});
+
+describe("rootChoicesForFile", () => {
+  const project = load("project0");
+  it("uses the modules Libero's hierarchy placed in the file", () => {
+    const m = project.modules.find((x) => !x.file.includes("component"))!;
+    expect(rootChoicesForFile(project, m.file, ["ignored"])).toContainEqual(m.ref);
+    expect(rootChoicesForFile(project, m.file, ["ignored"])).not.toContainEqual({
+      module: "ignored",
+      library: "work",
+    });
+  });
+  it("falls back to the declared names in library work", () => {
+    expect(rootChoicesForFile(project, "/elsewhere/new.v", ["a", "b", "a"])).toEqual([
+      { module: "a", library: "work" },
+      { module: "b", library: "work" },
+    ]);
+    expect(rootChoicesForFile(project, "/elsewhere/empty.v", [])).toEqual([]);
   });
 });

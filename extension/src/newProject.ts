@@ -2,6 +2,7 @@ import {
   checkProjectName,
   choicesFor,
   externalDie,
+  findSourceFiles,
   generateProjectScript,
   generateScriptJob,
   matchingParts,
@@ -9,6 +10,7 @@ import {
   partSummary,
   pdcKind,
   readCatalog,
+  resolveFolderSetting,
   scanSessions,
   scriptProject,
   setDeviceJob,
@@ -22,13 +24,13 @@ import {
   type PartQuery,
 } from "@libero/core";
 import { promises as fs } from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { JobRunner } from "./jobRunner";
 import type { ProjectService } from "./projectService";
 
 /** Source and constraint files offered for a new project. */
-const SOURCE_GLOB = "**/*.{v,sv,vh,svh,vhd,vhdl,sdc,pdc,ndc,fdc}";
 /** Libero outputs, packages and VCS folders; folders holding a .prjx are skipped separately. */
 const EXCLUDE_GLOB =
   "{**/node_modules/**,**/.git/**,**/designer/**,**/synthesis/**,**/simulation/**,**/component/**,**/smartgen/**}";
@@ -312,32 +314,37 @@ export class NewProjectCommands {
   }
 
   private async newProject(): Promise<void> {
-    const folder = await this.pickWorkspaceFolder();
-    if (!folder) {
-      return;
-    }
     const catalog = await this.loadCatalog();
     if (!catalog) {
       return;
     }
     const title = "New Libero Project";
-    const base = folder.uri.fsPath;
     const name = await vscode.window.showInputBox({
       title,
       prompt: "Project name",
       placeHolder: "e.g. blinky",
-      validateInput: async (v) =>
-        checkProjectName(v) ??
-        ((await exists(path.join(base, "build", v))) ? `build/${v} already exists.` : undefined),
+      validateInput: (v) => checkProjectName(v),
     });
     if (!name) {
+      return;
+    }
+    const place = await this.pickHome(name, title);
+    if (!place) {
+      return;
+    }
+    const base = place.home;
+    if (await exists(path.join(base, "build", name))) {
+      void vscode.window.showErrorMessage(
+        `${path.join(base, "build", name)} already exists. Choose another name or folder.`,
+      );
       return;
     }
     const device = await pickDevice(catalog, `${title}: ${name}`);
     if (!device) {
       return;
     }
-    const files = await this.pickFiles(base, title);
+    // A new folder has no sources yet: the project starts empty.
+    const files = place.fresh ? [] : await this.pickFiles(base, title);
     if (!files) {
       return;
     }
@@ -420,12 +427,17 @@ export class NewProjectCommands {
       files,
       root,
     });
+    await fs.mkdir(base, { recursive: true });
     await fs.writeFile(scriptPath, script, "utf8");
     const prjx = await this.runScript(scriptPath, `Create project ${name}`);
     if (!prjx) {
       return;
     }
     await this.offerGitIgnore(base, location);
+    if (!vscode.workspace.getWorkspaceFolder(vscode.Uri.file(base))) {
+      await this.offerOpen(base, name, scriptPath);
+      return;
+    }
     const choice = await vscode.window.showInformationMessage(
       `Created Libero project ${name}. ${path.basename(scriptPath)} rebuilds it from scratch; keep it in version control.`,
       "Open Script",
@@ -435,37 +447,126 @@ export class NewProjectCommands {
     }
   }
 
-  private async pickWorkspaceFolder(): Promise<vscode.WorkspaceFolder | undefined> {
+  /**
+   * The folder that holds the new project's script, with the project in its build/<name>.
+   * `fresh`: a new folder <parent>/<name>, made for this project. From the
+   * libero.newProject.folder setting when set, else the user's choice.
+   */
+  private async pickHome(name: string, title: string): Promise<{ home: string; fresh: boolean } | undefined> {
     const folders = vscode.workspace.workspaceFolders ?? [];
-    if (folders.length === 0) {
+    const setting = vscode.workspace.getConfiguration("libero").get<string>("newProject.folder", "");
+    if (setting.trim()) {
+      const parent = resolveFolderSetting(setting, {
+        home: os.homedir(),
+        workspaceFolder: folders[0]?.uri.fsPath,
+      });
+      if (!parent) {
+        void vscode.window.showErrorMessage(
+          `The libero.newProject.folder setting (${setting}) needs an open folder to resolve against.`,
+        );
+        return undefined;
+      }
+      return this.freshHome(parent, name);
+    }
+
+    type Choice = vscode.QuickPickItem & {
+      pick: () => Promise<{ home: string; fresh: boolean } | undefined>;
+    };
+    const holds = (dir: string) =>
+      this.service.state.candidates
+        .filter((p) => (p + path.sep).startsWith(dir + path.sep))
+        .map((p) => path.basename(p, ".prjx"));
+    const items: Choice[] = [
+      {
+        label: `$(new-folder) New folder ${name}…`,
+        detail: `Choose where; ${name}/ gets the script and build/${name}/. The project starts with no files.`,
+        pick: async () => {
+          const parent = await this.chooseFolder(`Create the folder ${name} in`);
+          return parent ? this.freshHome(parent, name) : undefined;
+        },
+      },
+      ...folders.map((f): Choice => {
+        const projects = holds(f.uri.fsPath);
+        return {
+          label: `$(root-folder) ${f.name}`,
+          description: f.uri.fsPath,
+          detail:
+            projects.length > 0
+              ? `Already holds ${projects.join(", ")}; the new project goes in build/${name}/ inside it.`
+              : `Script here, project in build/${name}/; offers this folder's sources.`,
+          pick: async () => ({ home: f.uri.fsPath, fresh: false }),
+        };
+      }),
+      {
+        label: "$(folder-opened) Existing folder…",
+        detail: `Script in that folder, project in its build/${name}/; offers that folder's sources.`,
+        pick: async () => {
+          const dir = await this.chooseFolder("Use this folder");
+          return dir ? { home: dir, fresh: false } : undefined;
+        },
+      },
+    ];
+    const choice = await vscode.window.showQuickPick(items, {
+      title,
+      placeHolder: `Where should ${name} go? (Set libero.newProject.folder to skip this question.)`,
+    });
+    return choice?.pick();
+  }
+
+  /** <parent>/<name>, which must not exist yet or be empty. */
+  private async freshHome(
+    parent: string,
+    name: string,
+  ): Promise<{ home: string; fresh: boolean } | undefined> {
+    const home = path.join(parent, name);
+    const entries = await fs.readdir(home).catch(() => undefined);
+    if (entries && entries.length > 0) {
       void vscode.window.showErrorMessage(
-        "Open a folder first; the project and its script are created in it.",
+        `${home} already exists and is not empty. Choose another name or folder.`,
       );
       return undefined;
     }
-    if (folders.length === 1) {
-      return folders[0];
-    }
-    return vscode.window.showWorkspaceFolderPick({
-      placeHolder: "Folder for the new project and its script",
-    });
+    return { home, fresh: true };
   }
 
-  /** Workspace sources and constraints outside existing Libero projects; undefined when cancelled. */
-  private async pickFiles(base: string, title: string): Promise<NewProjectFile[] | undefined> {
-    const projectDirs = this.service.state.candidates.map((p) => path.dirname(p) + path.sep);
-    const buildDir = path.join(base, "build") + path.sep;
-    const uris = await vscode.workspace.findFiles(
-      new vscode.RelativePattern(base, SOURCE_GLOB),
-      EXCLUDE_GLOB,
-      2000,
+  private async chooseFolder(openLabel: string): Promise<string | undefined> {
+    const folders = vscode.workspace.workspaceFolders ?? [];
+    const start = folders[0]
+      ? vscode.Uri.file(path.dirname(folders[0].uri.fsPath))
+      : vscode.Uri.file(os.homedir());
+    const picked = await vscode.window.showOpenDialog({
+      canSelectFiles: false,
+      canSelectFolders: true,
+      canSelectMany: false,
+      defaultUri: start,
+      openLabel,
+    });
+    return picked?.[0]?.fsPath;
+  }
+
+  /** After creating a project outside the workspace: open its folder. */
+  private async offerOpen(base: string, name: string, scriptPath: string): Promise<void> {
+    const c = await vscode.window.showInformationMessage(
+      `Created Libero project ${name} in ${base}. ${path.basename(scriptPath)} rebuilds it from scratch; keep it in version control. Open the folder?`,
+      "Open Folder",
+      "Open in New Window",
+      "Add to Workspace",
     );
+    const uri = vscode.Uri.file(base);
+    if (c === "Open Folder" || c === "Open in New Window") {
+      await vscode.commands.executeCommand("vscode.openFolder", uri, {
+        forceNewWindow: c === "Open in New Window",
+      });
+    } else if (c === "Add to Workspace") {
+      const n = vscode.workspace.workspaceFolders?.length ?? 0;
+      vscode.workspace.updateWorkspaceFolders(n, 0, { uri });
+    }
+  }
+
+  /** Sources and constraints under `base`, outside existing Libero projects; undefined when cancelled. */
+  private async pickFiles(base: string, title: string): Promise<NewProjectFile[] | undefined> {
     const found: NewProjectFile[] = [];
-    for (const u of uris.sort((a, b) => a.fsPath.localeCompare(b.fsPath))) {
-      const f = u.fsPath;
-      if (f.startsWith(buildDir) || projectDirs.some((d) => f.startsWith(d))) {
-        continue;
-      }
+    for (const f of await findSourceFiles(base)) {
       const kind = await fileKind(f);
       if (kind) {
         found.push({ path: f, kind });
@@ -476,7 +577,7 @@ export class NewProjectCommands {
     }
     const picked = await vscode.window.showQuickPick(
       found.map((f) => ({
-        label: vscode.workspace.asRelativePath(f.path),
+        label: path.relative(base, f.path).split(path.sep).join("/"),
         description: KIND_LABEL[f.kind],
         picked: true,
         file: f,

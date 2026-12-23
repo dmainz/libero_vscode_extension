@@ -88,6 +88,12 @@
           "scope": "machine-overridable",
           "markdownDescription": "FlashPro programmer id to use (e.g. `S200XTYQWQ`). Empty: the only connected programmer; programming stops if several are connected."
         },
+        "libero.newProject.folder": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Folder new projects are created in, e.g. `~/fpga`: each project gets its own folder `<name>` there, holding `create_<name>.tcl` and the project in `build/<name>/`. `~` and `${workspaceFolder}` are expanded; a relative path is taken from the first workspace folder. Empty: **New Project** asks each time (a new folder, a workspace folder or another existing folder)."
+        },
         "libero.deviceDatabase.autoBuild": {
           "type": "boolean",
           "default": true,
@@ -252,6 +258,16 @@
       {
         "command": "libero.setRoot",
         "title": "Set Root Module…",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.checkHdlFile",
+        "title": "Check HDL File",
+        "category": "Libero"
+      },
+      {
+        "command": "libero.setRootFromFile",
+        "title": "Set as Root Module",
         "category": "Libero"
       },
       {
@@ -538,6 +554,16 @@
       ],
       "view/item/context": [
         {
+          "command": "libero.checkHdlFile",
+          "when": "view == libero.project && viewItem =~ /^file\\.(hdl|stimulus)$/ && !libero.jobRunning",
+          "group": "0_hdl@1"
+        },
+        {
+          "command": "libero.setRootFromFile",
+          "when": "view == libero.project && viewItem == file.hdl && !libero.jobRunning",
+          "group": "0_hdl@2"
+        },
+        {
           "command": "libero.associateConstraint",
           "when": "view == libero.project && viewItem == file.constraint && !libero.jobRunning",
           "group": "1_libero@1"
@@ -558,7 +584,29 @@
           "group": "inline"
         }
       ],
+      "editor/context": [
+        {
+          "command": "libero.checkHdlFile",
+          "when": "libero.hasProject && !libero.jobRunning && resourceExtname =~ /^\\.(v|sv|vhd|vhdl)$/",
+          "group": "7_libero@1"
+        },
+        {
+          "command": "libero.setRootFromFile",
+          "when": "libero.hasProject && !libero.jobRunning && resourceExtname =~ /^\\.(v|sv|vhd|vhdl)$/",
+          "group": "7_libero@2"
+        }
+      ],
       "explorer/context": [
+        {
+          "command": "libero.checkHdlFile",
+          "when": "libero.hasProject && !libero.jobRunning && !explorerResourceIsFolder && resourceExtname =~ /^\\.(v|sv|vhd|vhdl)$/",
+          "group": "7_libero@0"
+        },
+        {
+          "command": "libero.setRootFromFile",
+          "when": "libero.hasProject && !libero.jobRunning && !explorerResourceIsFolder && resourceExtname =~ /^\\.(v|sv|vhd|vhdl)$/",
+          "group": "7_libero@0"
+        },
         {
           "command": "libero.addExistingFile",
           "when": "libero.hasProject && !explorerResourceIsFolder && resourceExtname =~ /^\\.(v|sv|vh|svh|vhd|vhdl|sdc|pdc|ndc|fdc)$/",

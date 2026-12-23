@@ -16,6 +16,7 @@ import {
   removeFileJob,
   renameFileJob,
   setRootJob,
+  checkHdlJob,
   type JobSpec,
 } from "../src";
 import { fixture } from "./fixtures";
@@ -38,6 +39,7 @@ const cases: Record<string, JobSpec> = {
   "remove-imported": removeFileJob(project, file("hdl/top.v")),
   "rename-imported": renameFileJob(project, file("hdl/top.v"), "top_renamed.v"),
   "set-root": setRootJob(project, { module: "top", library: "work" }),
+  "check-hdl": checkHdlJob(project, "/work/project0/hdl/top.v"),
   "associate-pnr": associateJob(project, "placeAndRoute", [
     "/work/project0/constraint/io/top.pdc",
     "/work/project0/constraint/user.sdc",

@@ -3,6 +3,7 @@ import {
   associateJob,
   buildJob,
   canImport,
+  checkHdlJob,
   CONSTRAINT_TOOLS,
   DEFAULT_FOLDERS,
   exportJobSpec,
@@ -17,6 +18,8 @@ import {
   removeFileJob,
   renamedPath,
   renameFileJob,
+  rootChoicesForFile,
+  parseHdl,
   setRootJob,
   activeAssociations,
   type AddableKind,
@@ -273,6 +276,52 @@ export function registerCommands(service: ProjectService, jobs: JobRunner): vsco
       }
     }),
 
+    vscode.commands.registerCommand("libero.checkHdlFile", async (arg?: Node | vscode.Uri) => {
+      const p = project();
+      const f = p && (await hdlFileFromArg(p, arg));
+      if (!p || !f) {
+        return;
+      }
+      await saveIfDirty(f.path);
+      await jobs.run({ title: `Check HDL ${path.basename(f.path)}`, spec: checkHdlJob(p, f.path) });
+    }),
+
+    vscode.commands.registerCommand("libero.setRootFromFile", async (arg?: Node | vscode.Uri) => {
+      const p = project();
+      const f = p && (await hdlFileFromArg(p, arg));
+      if (!p || !f) {
+        return;
+      }
+      await saveIfDirty(f.path);
+      const text = await fs.readFile(f.path, "utf8").catch(() => "");
+      const refs = rootChoicesForFile(
+        p,
+        f.path,
+        parseHdl(text, f.path).map((m) => m.name),
+      );
+      if (refs.length === 0) {
+        void vscode.window.showWarningMessage(`${path.basename(f.path)} declares no module or entity.`);
+        return;
+      }
+      const current = p.activeRoot ? formatModuleRef(p.activeRoot) : "";
+      const ref =
+        refs.length === 1
+          ? refs[0]!
+          : (
+              await vscode.window.showQuickPick(
+                refs.map((r) => ({
+                  label: r.module,
+                  description: formatModuleRef(r) === current ? "current root" : r.library,
+                  ref: r,
+                })),
+                { placeHolder: `${path.basename(f.path)} declares several modules; which one is the root?` },
+              )
+            )?.ref;
+      if (ref) {
+        await jobs.run({ title: `Set root to ${ref.module}`, spec: setRootJob(p, ref) });
+      }
+    }),
+
     vscode.commands.registerCommand("libero.associateConstraint", async (arg?: Node | vscode.Uri) => {
       const p = project();
       if (!p) {
@@ -505,6 +554,26 @@ async function fileFromArg(
     file: f,
   }));
   return (await vscode.window.showQuickPick(items, { placeHolder: "Select a project file" }))?.file;
+}
+
+/** A user HDL file of the project from a tree node, an explorer or editor URI, or a pick. */
+async function hdlFileFromArg(
+  p: LiberoProject,
+  arg: Node | vscode.Uri | undefined,
+): Promise<ProjectFile | undefined> {
+  const uri =
+    arg instanceof vscode.Uri ? arg : (arg?.resourceUri ?? vscode.window.activeTextEditor?.document.uri);
+  if (uri && !p.files.some((f) => f.path === uri.fsPath)) {
+    const c = await vscode.window.showWarningMessage(
+      `${path.basename(uri.fsPath)} is not in ${p.name}. Add it to the project first.`,
+      "Add File to Project…",
+    );
+    if (c) {
+      await vscode.commands.executeCommand("libero.addExistingFile", uri);
+    }
+    return undefined;
+  }
+  return fileFromArg(p, arg, (f) => !f.generated && (f.category === "hdl" || f.category === "stimulus"));
 }
 
 async function pickKind(name?: string): Promise<AddableKind | undefined> {

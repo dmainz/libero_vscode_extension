@@ -162,6 +162,26 @@ export function setRootJob(project: LiberoProject, root: ModuleRef): JobSpec {
   };
 }
 
+/** Checks one project HDL file with Libero's check_hdl (help 21.3.11: absolute path, file in the project). */
+export function checkHdlJob(project: LiberoProject, file: string): JobSpec {
+  return {
+    prjxPath: project.prjxPath,
+    steps: [{ name: "check-hdl", tcl: [tclCommand("check_hdl", [["file", file]])] }],
+  };
+}
+
+/**
+ * Modules a file defines that can become the root: those Libero's last hierarchy build placed
+ * in the file, else the names declared in its text (`declared`, from parseHdl) in library work.
+ */
+export function rootChoicesForFile(project: LiberoProject, file: string, declared: string[]): ModuleRef[] {
+  const known = project.modules.filter((m) => m.file === file).map((m) => m.ref);
+  if (known.length > 0) {
+    return known;
+  }
+  return [...new Set(declared)].map((module) => ({ module, library: "work" }));
+}
+
 export function hierarchyJob(project: LiberoProject): JobSpec {
   return {
     prjxPath: project.prjxPath,

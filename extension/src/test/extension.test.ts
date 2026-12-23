@@ -21,6 +21,8 @@ suite("Libero extension (workspace: fixtures/2026.1/project0)", () => {
       "libero.showInstall",
       "libero.openProjectFile",
       "libero.newProject",
+      "libero.checkHdlFile",
+      "libero.setRootFromFile",
       "libero.recreateProject",
       "libero.changeDevice",
     ]) {
